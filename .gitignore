@@ -1,0 +1,22 @@
+# dependencies
+node_modules/
+
+# build output
+out/
+dist/
+*.tsbuildinfo
+
+# packaged extension
+*.vsix
+
+# test workspace
+.vscode-test/
+
+# logs & os files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# local env
+.env
