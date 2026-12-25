@@ -771,6 +771,11 @@ select:focus {
   overflow: auto;
 }
 
+#overlayBtn {
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
 .question-translation {
   margin-top: 8px;
   padding: 10px 12px;

@@ -30,6 +30,7 @@ let mainWindow = null;
 let overlayWindow = null;
 let currentSettings = settingsStore.load();
 let activeGen = null;
+let mainListening = false;
 
 function publicSettings() {
   return {
@@ -331,8 +332,11 @@ ipcMain.on('overlay-command', (_e, command) => {
 });
 
 ipcMain.on('listening-state', (_e, listening) => {
-  broadcast('listening-state', !!listening);
+  mainListening = !!listening;
+  broadcast('listening-state', mainListening);
 });
+
+ipcMain.handle('get-listening-state', () => mainListening);
 
 const ALLOWED_SECRETS = new Set(['qwen', 'deepseek', 'deepgram']);
 

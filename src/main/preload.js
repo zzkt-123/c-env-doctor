@@ -18,6 +18,7 @@ contextBridge.exposeInMainWorld('api', {
   triggerAnswer: () => ipcRenderer.send('overlay-answer'),
   overlayCommand: (command) => ipcRenderer.send('overlay-command', command),
   setListeningState: (listening) => ipcRenderer.send('listening-state', listening),
+  getListeningState: () => ipcRenderer.invoke('get-listening-state'),
 
   // Documents
   pickDocuments: () => ipcRenderer.invoke('pick-documents'),

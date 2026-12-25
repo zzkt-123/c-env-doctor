@@ -32,6 +32,7 @@ function demoJs() {
 
   const question =
     'Tell me about a time you improved the performance of a slow system, and the impact.';
+  const questionTranslation = '请讲一个你改进过运行缓慢的系统，以及它带来的影响。';
 
   const answer = [
     'Reduced payment confirmation latency 40% by fixing a settlement-pipeline bottleneck.',
@@ -54,6 +55,8 @@ function demoJs() {
     $('transcript').innerHTML = ${JSON.stringify(transcript)};
     $('liveIndicator').classList.add('hidden');
     $('questionBox').value = ${JSON.stringify(question)};
+    $('questionTranslation').textContent = ${JSON.stringify(questionTranslation)};
+    $('questionTranslationWrap').classList.remove('hidden');
     $('answer').textContent = ${JSON.stringify(answer)};
     $('translation').textContent = ${JSON.stringify(translation)};
     $('translationWrap').classList.remove('hidden');

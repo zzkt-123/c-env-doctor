@@ -198,6 +198,7 @@ function updateProviderLabel(s) {
 async function init() {
   bindEvents();
   state.settings = await window.api.getSettings();
+  state.listening = await window.api.getListeningState();
   $('ovAuto').checked = !!state.settings.autoAnswer;
   updateProviderLabel(state.settings);
   renderTranscript();
