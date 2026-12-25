@@ -201,7 +201,12 @@ function bindEvents() {
 
 function updateProviderLabel(s) {
   if (!s) return;
-  const stt = s.sttProvider === 'deepgram' ? 'Deepgram' : 'Qwen3-ASR';
+  const stt =
+    s.sttProvider === 'deepgram'
+      ? 'Deepgram'
+      : s.sttProvider === 'deepseek'
+        ? 'DeepSeek ASR'
+        : 'Qwen3-ASR';
   const answer =
     s.provider === 'deepseek' ? 'DeepSeek' : s.provider === 'ollama' ? 'Ollama' : 'Qwen';
   $('ovProvider').textContent = `${stt} · ${answer}`;

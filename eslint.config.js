@@ -31,6 +31,7 @@ const webApis = {
   URLSearchParams: 'readonly',
   WebSocket: 'readonly',
   Blob: 'readonly',
+  FormData: 'readonly',
   console: 'readonly',
 };
 

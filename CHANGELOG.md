@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.1] — 2026-12-26
+
+### Added
+
+- DeepSeek ASR provider (`/v1/tools/asr`) as an optional speech-to-text engine.
+- DeepSeek single-key mode: DeepSeek ASR + DeepSeek answers can share one API key.
+- DeepSeek ASR uses local silence-based segmenting and sends complete WAV segments, because the official endpoint does not support streaming.
+
 ## [0.1.0] — 2026-12-25
 
 First public preview.

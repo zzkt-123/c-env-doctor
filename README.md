@@ -18,7 +18,8 @@ The floating overlay (`Ctrl+Shift+H` to show/hide) keeps the interviewer's trans
 - **Cloud ASR, BYOK**
   - [Qwen3-ASR Realtime](https://github.com/QwenLM/Qwen3-ASR) (Alibaba Cloud Model Studio / Bailian) — recommended; supports English, Chinese and many accents.
   - [Deepgram Nova-3](https://deepgram.com/) — optional English-focused provider.
-- **Single-key mode** — Qwen3-ASR + Qwen answer generation share one Alibaba Cloud API key.
+  - DeepSeek ASR — optional single-key option (segmented; DeepSeek ASR is batch-only, so text appears after each segment).
+- **Single-key mode** — Qwen3-ASR + Qwen answer generation share one Alibaba Cloud API key; DeepSeek ASR + DeepSeek answer can share one DeepSeek API key too (segmented ASR).
 - **Bilingual answers** — answer in the interview language (English for English interviews) and stream a Simplified Chinese translation below it.
 - **Question translation** — English interviewer questions are translated to Chinese so you can follow the interview.
 - **Floating overlay** — a compact, always-on-top window (`Ctrl+Shift+H`) with the interviewer transcript, question, question translation, suggested answer and answer translation.
@@ -83,8 +84,9 @@ On Windows, after `npm install` you can also double-click `start-app.bat` in the
    - **Deepgram Nova-3**.
 3. Choose **Answer provider**:
    - **Qwen · Alibaba Bailian** — uses the same Qwen key as ASR (single-key mode).
-   - **DeepSeek** — needs a separate DeepSeek key.
+   - **DeepSeek** — needs a separate DeepSeek key unless you also select DeepSeek ASR.
    - **Ollama** — local, no key.
+   - If you select **DeepSeek ASR**, the same DeepSeek key can also be used for DeepSeek answers (single-key mode), but transcription is segmented rather than word-by-word.
 4. Paste the key(s) and click **Save**. The key inputs stay empty after saving; a badge shows `已保存（加密）` / `Saved (encrypted)`.
 5. Region defaults to China (Beijing). Leave **Workspace ID** empty unless you specifically use a workspace-specific endpoint; the legacy DashScope endpoint works with the API key shown in the Bailian console. If you use a workspace-specific endpoint, paste its Workspace ID.
 
@@ -125,6 +127,7 @@ See [SECURITY.md](SECURITY.md) for details.
 
 - **Cloud ASR is required in v0.1.** A local ASR provider (Qwen3-ASR 0.6B) is planned; the STT layer is already provider-based so it can be added without rewriting the UI.
 - The Windows system-audio capture depends on Chromium's loopback support; virtual audio devices remain a fallback.
+- **DeepSeek ASR is segmented, not streaming.** Audio is split by local silence detection (or a maximum segment length) and uploaded as complete WAV segments. Text appears after each segment, so it is slower than Qwen3-ASR/Deepgram and cannot show word-by-word interim results.
 - Accuracy for strong accents/dialects and noisy rooms depends on the ASR provider and audio quality. Qwen3-ASR and Deepgram are selected for strong English/Chinese performance, but test with your own recordings.
 - The compact, screen-share-invisible overlay is **not** included. The app intentionally does not hide itself from screen sharing.
 - No macOS/Linux installers are built by default in this release; source runs on all platforms.
@@ -162,6 +165,7 @@ npm start
 
 - 推荐只填一个阿里云百炼 API Key：Qwen3-ASR 负责听，Qwen 模型负责回答。
 - 如果回答想用 DeepSeek，或者语音识别想用 Deepgram，就需要再填第二个 Key。
+- 语音识别也可以选 DeepSeek ASR：它和 DeepSeek 回答可以共用一个 DeepSeek Key，但 DeepSeek ASR 是分段识别，说完一段才出文字，不是逐字流式。
 - 在设置里填入 Key 后点保存，输入框会清空，并显示「已保存（加密）」。
 - Key 用操作系统安全存储加密（Windows 上是 DPAPI），只存在主进程里，界面拿不到已保存的 Key。
 

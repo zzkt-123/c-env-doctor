@@ -1,6 +1,6 @@
 {
   "name": "interview-copilot-bilingual",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Bilingual real-time interview copilot: English answer + Chinese translation, cloud ASR with multi-accent English support, BYOK with encrypted API-key storage.",
   "main": "src/main/main.js",
   "type": "commonjs",

@@ -25,7 +25,8 @@ Please report security issues privately using GitHub's **Security advisories** (
 
 ## Data handling
 
-- Microphone/system audio is sent to the selected ASR provider.
+- Microphone/system audio is sent to the selected ASR provider (Qwen / Deepgram / DeepSeek).
+- With DeepSeek ASR, complete WAV segments (not an endless stream) are uploaded to DeepSeek's `/v1/tools/asr` endpoint.
 - Transcript text, recent dialogue, identity/profile fields, matching Q&A entries and selected knowledge-base excerpts are sent to the selected answer provider (Qwen / DeepSeek / Ollama).
 - Ollama and a future local ASR option keep the respective data local.
 - No telemetry or analytics is sent to the project authors.

@@ -2,6 +2,7 @@
 
 const { QwenAsrStream } = require('./qwenAsr');
 const { DeepgramAsrStream } = require('./deepgramAsr');
+const { DeepSeekAsrStream } = require('./deepseekAsr');
 
 const ROLES = new Set(['interviewer', 'interviewee']);
 
@@ -15,7 +16,12 @@ class SttManager {
     if (!ROLES.has(role)) throw new Error('Unknown STT role');
     this.stop(role);
 
-    const Provider = options.provider === 'deepgram' ? DeepgramAsrStream : QwenAsrStream;
+    const Provider =
+      options.provider === 'deepgram'
+        ? DeepgramAsrStream
+        : options.provider === 'deepseek'
+          ? DeepSeekAsrStream
+          : QwenAsrStream;
     const session = new Provider({
       ...options,
       onTranscript: (result) => {

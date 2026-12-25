@@ -383,13 +383,18 @@ function setListeningUI(on) {
 }
 
 async function startListening() {
-  const sttProvider = state.settings.sttProvider === 'deepgram' ? 'deepgram' : 'qwen';
-  const keyName = sttProvider === 'deepgram' ? 'deepgram' : 'qwen';
+  const sttProvider = ['deepgram', 'deepseek'].includes(state.settings.sttProvider)
+    ? state.settings.sttProvider
+    : 'qwen';
+  const keyName = sttProvider;
   if (!state.settings.secretStatus || !state.settings.secretStatus[keyName]) {
-    toast(
-      `Add your ${sttProvider === 'deepgram' ? 'Deepgram' : 'Qwen (Alibaba Bailian)'} API key in Settings first`,
-      true,
-    );
+    const label =
+      sttProvider === 'deepgram'
+        ? 'Deepgram'
+        : sttProvider === 'deepseek'
+          ? 'DeepSeek'
+          : 'Qwen (Alibaba Bailian)';
+    toast(`Add your ${label} API key in Settings first`, true);
     openSettings();
     return;
   }
@@ -608,6 +613,13 @@ function updateKeyStatus() {
       note.textContent = '需要两个 Key：Qwen Key 用于听，DeepSeek Key 用于生成回答。';
     } else if (stt === 'deepgram' && provider === 'deepseek') {
       note.textContent = '需要两个 Key：Deepgram Key 用于听，DeepSeek Key 用于生成回答。';
+    } else if (stt === 'deepseek' && provider === 'deepseek') {
+      note.textContent =
+        '单 Key 模式：DeepSeek ASR + DeepSeek 回答共用一个 DeepSeek Key（分段识别，说完一段才出文字）。';
+    } else if (stt === 'deepseek' && provider === 'qwen') {
+      note.textContent = '需要两个 Key：DeepSeek Key 用于听，Qwen Key 用于生成回答。';
+    } else if (stt === 'deepseek' && provider === 'ollama') {
+      note.textContent = 'DeepSeek Key 用于听，Ollama 本地回答不需要 Key。';
     } else {
       note.textContent = '请根据所选语音识别和回答服务准备对应的 API Key。';
     }
@@ -624,7 +636,7 @@ function syncSettingsVisibility() {
   show('qwenSttFields', stt === 'qwen' || provider === 'qwen');
   show('deepgramFields', stt === 'deepgram');
   show('qwenAnswerFields', provider === 'qwen');
-  show('deepseekFields', provider === 'deepseek');
+  show('deepseekFields', provider === 'deepseek' || stt === 'deepseek');
   show('ollamaFields', provider === 'ollama');
   updateKeyStatus();
 }
@@ -1044,7 +1056,9 @@ async function init() {
   await listInputDevices();
   await refreshDocs();
 
-  const sttKey = state.settings.sttProvider === 'deepgram' ? 'deepgram' : 'qwen';
+  const sttKey = ['deepgram', 'deepseek'].includes(state.settings.sttProvider)
+    ? state.settings.sttProvider
+    : 'qwen';
   const provider = state.settings.provider || 'qwen';
   const llmKey = provider === 'ollama' ? null : provider === 'deepseek' ? 'deepseek' : 'qwen';
   const missing =

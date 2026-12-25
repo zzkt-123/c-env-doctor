@@ -435,13 +435,24 @@ ipcMain.handle('stt-start', (_e, payload) => {
   if (role !== 'interviewer' && role !== 'interviewee') {
     return { ok: false, error: 'Unknown STT role' };
   }
-  const provider = currentSettings.sttProvider === 'deepgram' ? 'deepgram' : 'qwen';
-  const keyName = provider === 'deepgram' ? 'deepgram' : 'qwen';
+  const provider =
+    currentSettings.sttProvider === 'deepgram'
+      ? 'deepgram'
+      : currentSettings.sttProvider === 'deepseek'
+        ? 'deepseek'
+        : 'qwen';
+  const keyName = provider;
   const apiKey = secrets.get(keyName);
   if (!apiKey) {
+    const label =
+      provider === 'deepgram'
+        ? 'Deepgram'
+        : provider === 'deepseek'
+          ? 'DeepSeek'
+          : 'Qwen（阿里云百炼）';
     return {
       ok: false,
-      error: `未配置 ${provider === 'deepgram' ? 'Deepgram' : 'Qwen（阿里云百炼）'} API Key，请在设置中填写。`,
+      error: `未配置 ${label} API Key，请在设置中填写。`,
     };
   }
 
