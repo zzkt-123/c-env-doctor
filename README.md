@@ -36,6 +36,14 @@ The floating overlay (`Ctrl+Shift+H` to show/hide) keeps the interviewer's trans
 - **Theme switcher** — Midnight Aurora (blue, default), Obsidian Glass (warm dark), Graphite Minimal (dark), or the original light theme. The overlay follows the selected theme.
 - **Windows / macOS / Linux** — primary tested platform: Windows 10/11.
 
+## Download (Windows)
+
+A Windows installer is available in [Releases](https://github.com/zzkt-123/interview-copilot-bilingual/releases):
+
+- [v0.1.0 Windows installer](https://github.com/zzkt-123/interview-copilot-bilingual/releases/download/v0.1.0/InterviewCopilotBilingual-0.1.0-win-x64.exe)
+
+The installer is not code-signed; Windows SmartScreen may show a warning. If you prefer to run from source, follow the instructions below.
+
 ## Requirements
 
 - Node.js 18+ (tested with Node 24)
