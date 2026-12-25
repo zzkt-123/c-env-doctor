@@ -9,6 +9,7 @@ First public preview.
 - Bilingual interview copilot: answer in English (or the question's language) with a Simplified Chinese translation below it.
 - Question translation: English interviewer questions are translated to Chinese.
 - Floating overlay window (`Ctrl+Shift+H`) showing interviewer transcript, question/translation, answer/translation, and listening/answer controls.
+- Theme switcher: Midnight Aurora (default blue), Obsidian Glass, Graphite Minimal, and Original Light. Overlay follows the theme.
 - Cloud speech recognition providers:
   - Qwen3-ASR Realtime (Alibaba Cloud Model Studio / Bailian)
   - Deepgram Nova-3 (optional)

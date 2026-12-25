@@ -1,6 +1,17 @@
 'use strict';
 
 const $ = (id) => document.getElementById(id);
+const THEMES = ['light', 'midnight', 'obsidian', 'graphite'];
+
+function applyTheme(theme) {
+  const next = THEMES.includes(theme) ? theme : 'midnight';
+  document.documentElement.dataset.theme = next;
+  try {
+    localStorage.setItem('ic-theme', next);
+  } catch (_e) {
+    /* ignore */
+  }
+}
 
 const state = {
   listening: false,
@@ -184,6 +195,7 @@ function bindEvents() {
     state.settings = next;
     $('ovAuto').checked = !!next.autoAnswer;
     updateProviderLabel(next);
+    applyTheme(next.theme || 'midnight');
   });
 }
 
@@ -198,6 +210,7 @@ function updateProviderLabel(s) {
 async function init() {
   bindEvents();
   state.settings = await window.api.getSettings();
+  applyTheme(state.settings.theme || 'midnight');
   state.listening = await window.api.getListeningState();
   $('ovAuto').checked = !!state.settings.autoAnswer;
   updateProviderLabel(state.settings);

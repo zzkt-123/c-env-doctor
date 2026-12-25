@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="midnight">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,6 +9,7 @@
       content="default-src 'self'; connect-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; base-uri 'none'; form-action 'none'"
     />
     <title>Interview Copilot Bilingual</title>
+    <script src="theme-init.js"></script>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -364,6 +365,15 @@
 
           <div class="setting-section">
             <h3 class="section-title">Language &amp; display</h3>
+            <label class="setting">
+              <span>Theme</span>
+              <select id="setTheme">
+                <option value="midnight">Midnight Aurora (blue)</option>
+                <option value="obsidian">Obsidian Glass (warm dark)</option>
+                <option value="graphite">Graphite Minimal (dark)</option>
+                <option value="light">Original Light</option>
+              </select>
+            </label>
             <div class="setting-row">
               <label class="setting">
                 <span>Transcript language</span>

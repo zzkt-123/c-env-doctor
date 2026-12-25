@@ -1,12 +1,66 @@
-:root {
-  --ov-bg: rgba(20, 22, 28, 0.94);
-  --ov-panel: rgba(255, 255, 255, 0.045);
-  --ov-border: rgba(255, 255, 255, 0.12);
-  --ov-text: #f2eee5;
-  --ov-muted: #a9a49a;
-  --ov-accent: #e07a3f;
-  --ov-green: #7fd39a;
+:root,
+html[data-theme='midnight'] {
+  --ov-bg: rgba(8, 16, 32, 0.94);
+  --ov-panel: rgba(19, 32, 68, 0.55);
+  --ov-border: rgba(110, 168, 255, 0.22);
+  --ov-text: #e8edfb;
+  --ov-muted: #8e9cc4;
+  --ov-accent: #6ea8ff;
+  --ov-green: #7ad19a;
+  --ov-danger: #ff7b7b;
+  --ov-topbar: rgba(255, 255, 255, 0.035);
+  --ov-control-bg: rgba(255, 255, 255, 0.08);
+  --ov-control-hover: rgba(255, 255, 255, 0.14);
+  --ov-on-accent: #071021;
+  --ov-scroll: rgba(255, 255, 255, 0.16);
+}
+
+html[data-theme='obsidian'] {
+  --ov-bg: rgba(13, 16, 22, 0.94);
+  --ov-panel: rgba(24, 32, 44, 0.6);
+  --ov-border: rgba(255, 255, 255, 0.1);
+  --ov-text: #ece9e2;
+  --ov-muted: #8e97a8;
+  --ov-accent: #e08a4b;
+  --ov-green: #7ad19a;
   --ov-danger: #ff8a7a;
+  --ov-topbar: rgba(255, 255, 255, 0.035);
+  --ov-control-bg: rgba(255, 255, 255, 0.08);
+  --ov-control-hover: rgba(255, 255, 255, 0.14);
+  --ov-on-accent: #1b1209;
+  --ov-scroll: rgba(255, 255, 255, 0.16);
+}
+
+html[data-theme='graphite'] {
+  --ov-bg: rgba(20, 21, 24, 0.94);
+  --ov-panel: rgba(32, 34, 39, 0.6);
+  --ov-border: rgba(255, 255, 255, 0.1);
+  --ov-text: #ece9e3;
+  --ov-muted: #8e929a;
+  --ov-accent: #d6a36f;
+  --ov-green: #7ad19a;
+  --ov-danger: #ff8a7a;
+  --ov-topbar: rgba(255, 255, 255, 0.035);
+  --ov-control-bg: rgba(255, 255, 255, 0.08);
+  --ov-control-hover: rgba(255, 255, 255, 0.14);
+  --ov-on-accent: #1b140c;
+  --ov-scroll: rgba(255, 255, 255, 0.16);
+}
+
+html[data-theme='light'] {
+  --ov-bg: rgba(255, 255, 255, 0.96);
+  --ov-panel: rgba(244, 240, 234, 0.9);
+  --ov-border: rgba(44, 39, 34, 0.12);
+  --ov-text: #2c2722;
+  --ov-muted: #a39a8e;
+  --ov-accent: #c15a37;
+  --ov-green: #2fb673;
+  --ov-danger: #d9534f;
+  --ov-topbar: rgba(44, 39, 34, 0.035);
+  --ov-control-bg: rgba(44, 39, 34, 0.06);
+  --ov-control-hover: rgba(44, 39, 34, 0.12);
+  --ov-on-accent: #fff;
+  --ov-scroll: rgba(44, 39, 34, 0.18);
 }
 
 * {
@@ -52,7 +106,7 @@ body {
   gap: 12px;
   padding: 10px 14px;
   border-bottom: 1px solid var(--ov-border);
-  background: rgba(255, 255, 255, 0.035);
+  background: var(--ov-topbar);
   -webkit-app-region: drag;
   user-select: none;
 }
@@ -110,7 +164,7 @@ body {
 
 .ov-btn {
   border: 1px solid var(--ov-border);
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--ov-control-bg);
   color: var(--ov-text);
   border-radius: 8px;
   padding: 6px 10px;
@@ -120,13 +174,13 @@ body {
 }
 
 .ov-btn:hover {
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--ov-control-hover);
 }
 
 .ov-btn.primary {
   background: var(--ov-accent);
   border-color: var(--ov-accent);
-  color: #fff;
+  color: var(--ov-on-accent);
 }
 
 .ov-btn.primary:hover {
@@ -302,6 +356,6 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
+  background: var(--ov-scroll);
   border-radius: 6px;
 }

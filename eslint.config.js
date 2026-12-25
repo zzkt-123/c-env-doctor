@@ -51,6 +51,7 @@ const browserGlobals = {
   window: 'readonly',
   document: 'readonly',
   navigator: 'readonly',
+  localStorage: 'readonly',
   AudioContext: 'readonly',
   AudioWorkletNode: 'readonly',
   MediaStream: 'readonly',

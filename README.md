@@ -31,6 +31,7 @@ The floating overlay (`Ctrl+Shift+H` to show/hide) keeps the interviewer's trans
 - **Context** — upload a résumé, paste a job description, or add notes; answers use the retrieved context.
 - **Auto-answer / hotkey** — press `Ctrl+A` (configurable), or enable auto-answer to generate after the interviewer pauses.
 - **Always-on-top window** (optional, off by default).
+- **Theme switcher** — Midnight Aurora (blue, default), Obsidian Glass (warm dark), Graphite Minimal (dark), or the original light theme. The overlay follows the selected theme.
 - **Windows / macOS / Linux** — primary tested platform: Windows 10/11.
 
 ## Requirements
@@ -61,6 +62,8 @@ On Windows PowerShell:
 $env:ELECTRON_MIRROR = 'https://npmmirror.com/mirrors/electron/'
 npm install
 ```
+
+On Windows, after `npm install` you can also double-click `start-app.bat` in the project folder to open the app without typing `npm start`.
 
 ## Set up API keys
 
@@ -158,7 +161,8 @@ npm start
 2. 点 Start Listening。
 3. 按 `Ctrl+A` 或点 Generate Answer；答案会显示在右侧，中文翻译在下面。
 4. 悬浮窗会自动弹出（也可点主界面“浮窗”或按 `Ctrl+Shift+H`）；悬浮窗会显示面试官英文、问题中文翻译、英文回答和中文翻译。
-5. 关闭“Show Simplified Chinese translation”可以只显示原语言答案。
+5. 在设置里可以切换 Theme：默认是蓝色 Midnight Aurora，也可以选 Obsidian Glass、Graphite Minimal 或原来的浅色主题；悬浮窗会跟随。
+6. 关闭“Show Simplified Chinese translation”可以只显示原语言答案。
 
 **注意**
 

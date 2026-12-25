@@ -2,6 +2,18 @@
 
 const $ = (id) => document.getElementById(id);
 
+const THEMES = ['light', 'midnight', 'obsidian', 'graphite'];
+
+function applyTheme(theme) {
+  const next = THEMES.includes(theme) ? theme : 'midnight';
+  document.documentElement.dataset.theme = next;
+  try {
+    localStorage.setItem('ic-theme', next);
+  } catch (_e) {
+    /* ignore */
+  }
+}
+
 const state = {
   listening: false,
   settings: null,
@@ -633,6 +645,7 @@ function openSettings() {
   $('setOllamaModel').value = s.ollamaModel || 'llama3.1';
   $('setSttLang').value = s.sttLanguage || 'multi';
   $('setAnswerLang').value = s.answerLanguage || 'auto';
+  $('setTheme').value = s.theme || 'midnight';
   $('setBilingual').checked = s.bilingual !== false;
   $('setAlwaysOnTop').checked = !!s.alwaysOnTop;
   $('setMaxChars').value = s.maxChars || 500;
@@ -674,6 +687,7 @@ async function saveSettings() {
     ollamaModel: $('setOllamaModel').value.trim() || 'llama3.1',
     sttLanguage: $('setSttLang').value,
     answerLanguage: $('setAnswerLang').value,
+    theme: $('setTheme').value,
     bilingual: $('setBilingual').checked,
     alwaysOnTop: $('setAlwaysOnTop').checked,
     maxChars: parseInt($('setMaxChars').value, 10) || 500,
@@ -682,6 +696,7 @@ async function saveSettings() {
     jobDescription: $('setJD').value,
   };
   state.settings = await window.api.saveSettings(partial);
+  applyTheme(state.settings.theme || 'midnight');
   renderHotkeyHint(state.settings.hotkey);
   $('langSelect').value = state.settings.sttLanguage || 'multi';
   $('settingsModal').classList.add('hidden');
@@ -824,6 +839,7 @@ function bindEvents() {
     state.settings = next;
     $('autoAnswer').checked = !!next.autoAnswer;
     $('langSelect').value = next.sttLanguage || 'multi';
+    applyTheme(next.theme || 'midnight');
   });
 
   // 生成事件流
@@ -918,6 +934,7 @@ function bindEvents() {
 // ---------------- 启动 ----------------
 async function init() {
   state.settings = await window.api.getSettings();
+  applyTheme(state.settings.theme || 'midnight');
   renderHotkeyHint(state.settings.hotkey || 'Control+A');
   $('autoAnswer').checked = !!state.settings.autoAnswer;
   $('langSelect').value = state.settings.sttLanguage || 'multi';

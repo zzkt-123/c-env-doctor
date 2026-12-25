@@ -42,6 +42,9 @@ const DEFAULTS = {
   // Show a Simplified Chinese translation below the answer
   bilingual: true,
 
+  // UI theme: midnight / obsidian / graphite / light
+  theme: 'midnight',
+
   // Interview background and answering style
   interviewProfile: '',
 
