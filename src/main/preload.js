@@ -12,6 +12,13 @@ contextBridge.exposeInMainWorld('api', {
   deleteSecret: (name) => ipcRenderer.invoke('delete-secret', name),
   clearSecrets: () => ipcRenderer.invoke('clear-secrets'),
 
+  // Overlay window controls
+  showOverlay: () => ipcRenderer.invoke('show-overlay'),
+  hideOverlay: () => ipcRenderer.invoke('hide-overlay'),
+  triggerAnswer: () => ipcRenderer.send('overlay-answer'),
+  overlayCommand: (command) => ipcRenderer.send('overlay-command', command),
+  setListeningState: (listening) => ipcRenderer.send('listening-state', listening),
+
   // Documents
   pickDocuments: () => ipcRenderer.invoke('pick-documents'),
   listDocuments: () => ipcRenderer.invoke('list-documents'),
@@ -37,10 +44,17 @@ contextBridge.exposeInMainWorld('api', {
   // Events
   onHotkeyGenerate: (cb) => sub('hotkey-generate', cb),
   onSttEvent: (cb) => sub('stt-event', cb),
+  onOverlayCommand: (cb) => sub('overlay-command', cb),
+  onSettingsChanged: (cb) => sub('settings-changed', cb),
+  onListeningState: (cb) => sub('listening-state', cb),
   onAnswerStart: (cb) => sub('answer-start', cb),
   onAnswerQuestion: (cb) => sub('answer-question', cb),
   onAnswerChunk: (cb) => sub('answer-chunk', cb),
   onAnswerComplete: (cb) => sub('answer-complete', cb),
+  onQuestionTranslationStart: (cb) => sub('question-translation-start', cb),
+  onQuestionTranslationChunk: (cb) => sub('question-translation-chunk', cb),
+  onQuestionTranslationComplete: (cb) => sub('question-translation-complete', cb),
+  onQuestionTranslationError: (cb) => sub('question-translation-error', cb),
   onTranslationStart: (cb) => sub('translation-start', cb),
   onTranslationChunk: (cb) => sub('translation-chunk', cb),
   onTranslationComplete: (cb) => sub('translation-complete', cb),

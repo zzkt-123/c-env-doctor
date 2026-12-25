@@ -8,6 +8,10 @@ It listens to the conversation (your microphone + the interviewer's system audio
 
 ![Screenshot](assets/screenshot.png)
 
+The floating overlay (`Ctrl+Shift+H` to show/hide) keeps the interviewer's transcript, the translated question, the suggested answer and its Chinese translation on top of other windows:
+
+![Overlay](assets/overlay.png)
+
 ## Features
 
 - **Dual-channel transcription** — your microphone is the candidate channel; system audio is the interviewer channel.
@@ -16,6 +20,8 @@ It listens to the conversation (your microphone + the interviewer's system audio
   - [Deepgram Nova-3](https://deepgram.com/) — optional English-focused provider.
 - **Single-key mode** — Qwen3-ASR + Qwen answer generation share one Alibaba Cloud API key.
 - **Bilingual answers** — answer in the interview language (English for English interviews) and stream a Simplified Chinese translation below it.
+- **Question translation** — English interviewer questions are translated to Chinese so you can follow the interview.
+- **Floating overlay** — a compact, always-on-top window (`Ctrl+Shift+H`) with the interviewer transcript, question, question translation, suggested answer and answer translation.
 - **Answer providers** — Qwen (Alibaba Bailian), DeepSeek, or a local Ollama endpoint.
 - **Portable API-key security**
   - Keys are encrypted with the operating system secure storage (Electron `safeStorage`: Windows DPAPI / macOS Keychain).
@@ -123,3 +129,42 @@ npm run dist:win  # Windows installer via electron-builder
 MIT — see [LICENSE](LICENSE).
 
 This project is based on [ericwang915/interview-copilot](https://github.com/ericwang915/interview-copilot) (MIT, Copyright (c) 2026 ericwang915). The upstream license text and attribution are preserved in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+---
+
+## 中文说明
+
+一个实时面试练习助手：同时听你的麦克风和面试官的系统声音，用云端语音识别转写，并生成**英文回答 + 下方中文翻译**。适合面试练习、模拟面试、复盘和无障碍辅助。
+
+**快速开始**
+
+```bash
+git clone https://github.com/zzkt-123/interview-copilot-bilingual.git
+cd interview-copilot-bilingual
+npm install
+npm start
+```
+
+**API Key（单 Key 模式）**
+
+- 推荐只填一个阿里云百炼 API Key：Qwen3-ASR 负责听，Qwen 模型负责回答。
+- 如果回答想用 DeepSeek，或者语音识别想用 Deepgram，就需要再填第二个 Key。
+- 在设置里填入 Key 后点保存，输入框会清空，并显示「已保存（加密）」。
+- Key 用操作系统安全存储加密（Windows 上是 DPAPI），只存在主进程里，界面拿不到已保存的 Key。
+
+**使用**
+
+1. 选择麦克风；面试官声音保持 `System Audio (Loopback)`（Windows 上按提示共享系统音频），或选择虚拟声卡输入。
+2. 点 Start Listening。
+3. 按 `Ctrl+A` 或点 Generate Answer；答案会显示在右侧，中文翻译在下面。
+4. 悬浮窗会自动弹出（也可点主界面“浮窗”或按 `Ctrl+Shift+H`）；悬浮窗会显示面试官英文、问题中文翻译、英文回答和中文翻译。
+5. 关闭“Show Simplified Chinese translation”可以只显示原语言答案。
+
+**注意**
+
+- 真实面试中未经对方知情使用实时答题，可能违反公司政策、协议或当地法律；本项目定位为面试练习、模拟面试、复盘和无障碍辅助。
+- v0.1 需要联网使用云端识别；本地语音识别会后续加入。
+- 不包含“屏幕共享不可见”功能。
+- API Key 请自行保管；如果曾经发在聊天/截图里，建议测试完成后去服务商后台重新生成。
+
+详细许可和第三方声明见 [LICENSE](LICENSE) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

@@ -11,6 +11,7 @@ const {
   desktopCapturer,
   systemPreferences,
   shell,
+  screen,
 } = require('electron');
 
 const settingsStore = require('./settings');
@@ -26,6 +27,7 @@ const { SttManager } = require('./stt/manager');
 app.setName('interview-copilot-bilingual');
 
 let mainWindow = null;
+let overlayWindow = null;
 let currentSettings = settingsStore.load();
 let activeGen = null;
 
@@ -192,9 +194,70 @@ function createWindow() {
 
   mainWindow.on('closed', () => {
     mainWindow = null;
+    if (overlayWindow && !overlayWindow.isDestroyed()) overlayWindow.destroy();
   });
 
   applyAlwaysOnTop();
+}
+
+function createOverlayWindow() {
+  if (overlayWindow && !overlayWindow.isDestroyed()) return overlayWindow;
+
+  const area = screen.getPrimaryDisplay().workAreaSize;
+  const width = Math.min(860, Math.max(680, area.width - 80));
+  const height = Math.min(600, Math.max(460, area.height - 120));
+
+  overlayWindow = new BrowserWindow({
+    width,
+    height,
+    x: Math.max(0, area.width - width - 24),
+    y: 24,
+    frame: false,
+    transparent: true,
+    backgroundColor: '#00000000',
+    hasShadow: false,
+    alwaysOnTop: true,
+    skipTaskbar: true,
+    resizable: true,
+    minWidth: 640,
+    minHeight: 420,
+    show: false,
+    title: 'Interview Copilot Overlay',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
+
+  overlayWindow.setAlwaysOnTop(true, 'screen-saver');
+  if (process.platform === 'darwin') {
+    overlayWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  }
+  overlayWindow.loadFile(path.join(__dirname, '..', 'renderer', 'overlay.html'));
+  overlayWindow.on('closed', () => {
+    overlayWindow = null;
+  });
+  return overlayWindow;
+}
+
+function showOverlay() {
+  const win = createOverlayWindow();
+  if (win.isMinimized()) win.restore();
+  win.showInactive();
+  win.setAlwaysOnTop(true, 'screen-saver');
+}
+
+function hideOverlay() {
+  if (overlayWindow && !overlayWindow.isDestroyed()) overlayWindow.hide();
+}
+
+function toggleOverlay() {
+  if (overlayWindow && !overlayWindow.isDestroyed() && overlayWindow.isVisible()) {
+    hideOverlay();
+  } else {
+    showOverlay();
+  }
 }
 
 function setupDisplayMediaLoopback() {
@@ -225,7 +288,9 @@ function registerHotkey() {
       if (mainWindow) mainWindow.webContents.send('hotkey-generate');
     });
     if (!ok) console.warn(`热键 ${key} 注册失败（可能被占用）`);
-    return ok;
+    const overlayOk = globalShortcut.register('Control+Shift+H', () => toggleOverlay());
+    if (!overlayOk) console.warn('热键 Control+Shift+H 注册失败（可能被占用）');
+    return ok && overlayOk;
   } catch (e) {
     console.error('注册热键出错:', e);
     return false;
@@ -240,7 +305,33 @@ ipcMain.handle('save-settings', (_e, partial) => {
   currentSettings = settingsStore.save(partial || {});
   registerHotkey();
   applyAlwaysOnTop();
-  return publicSettings();
+  const view = publicSettings();
+  broadcast('settings-changed', view);
+  return view;
+});
+
+ipcMain.handle('show-overlay', () => {
+  showOverlay();
+  return true;
+});
+
+ipcMain.handle('hide-overlay', () => {
+  hideOverlay();
+  return true;
+});
+
+ipcMain.on('overlay-answer', () => {
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('hotkey-generate');
+});
+
+ipcMain.on('overlay-command', (_e, command) => {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('overlay-command', command);
+  }
+});
+
+ipcMain.on('listening-state', (_e, listening) => {
+  broadcast('listening-state', !!listening);
 });
 
 const ALLOWED_SECRETS = new Set(['qwen', 'deepseek', 'deepgram']);
@@ -376,11 +467,7 @@ ipcMain.on('cancel-generate', () => {
 });
 
 ipcMain.on('generate-answer', async (_e, { reqId, question, transcript }) => {
-  const send = (channel, payload) => {
-    if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.webContents.send(channel, { reqId, ...payload });
-    }
-  };
+  const send = (channel, payload) => broadcast(channel, { reqId, ...payload });
 
   const q = (question || '').trim();
   const tr = (transcript || '').trim();
@@ -434,6 +521,32 @@ ipcMain.on('generate-answer', async (_e, { reqId, question, transcript }) => {
     signal: controller.signal,
   };
 
+  const translateQuestion = (questionText) => {
+    const qq = (questionText || '').trim();
+    if (!qq || prompt.isMostlyChinese(qq)) {
+      send('question-translation-complete', { skipped: true });
+      return Promise.resolve();
+    }
+    send('question-translation-start', {});
+    const tp = prompt.buildQuestionTranslationPrompt({ question: qq });
+    return llm
+      .generateWithFallback({
+        ...common,
+        systemInstruction: tp.systemInstruction,
+        userText: tp.userText,
+        maxOutputTokens: 1024,
+        onChunk: (delta) => send('question-translation-chunk', { delta }),
+      })
+      .then(() => {
+        send('question-translation-complete', {});
+      })
+      .catch((e) => {
+        if (e.name !== 'AbortError') {
+          send('question-translation-error', { message: e.message || '翻译失败' });
+        }
+      });
+  };
+
   if (!q && tr) {
     const recentTr = tr.split('\n').slice(-6).join('\n');
     llm
@@ -444,8 +557,14 @@ ipcMain.on('generate-answer', async (_e, { reqId, question, transcript }) => {
         maxOutputTokens: extractTokens,
         onChunk: () => {},
       })
-      .then((r) => send('answer-question', { question: (r.text || '').trim() }))
+      .then((r) => {
+        const questionText = (r.text || '').trim();
+        send('answer-question', { question: questionText });
+        if (questionText) void translateQuestion(questionText);
+      })
       .catch(() => {});
+  } else if (q) {
+    void translateQuestion(q);
   }
 
   try {
@@ -541,6 +660,7 @@ app.whenReady().then(() => {
 
   setupDisplayMediaLoopback();
   createWindow();
+  createOverlayWindow();
   registerHotkey();
 
   app.on('activate', () => {

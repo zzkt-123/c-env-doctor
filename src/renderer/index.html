@@ -63,6 +63,9 @@
           </svg>
           <span class="label">Start Listening</span>
         </button>
+        <button id="overlayBtn" class="btn tiny" title="Show floating overlay (Ctrl+Shift+H)">
+          浮窗
+        </button>
         <button id="settingsBtn" class="btn icon-btn" title="Settings">
           <svg
             viewBox="0 0 24 24"
@@ -133,6 +136,10 @@
               class="question-box"
               placeholder="Leave empty — press ⌃A to pull the question from the last few turns and answer automatically. Or type a question to answer here…"
             ></textarea>
+            <div id="questionTranslationWrap" class="question-translation hidden">
+              <span class="translation-label">中文翻译</span>
+              <div id="questionTranslation" class="question-translation-text"></div>
+            </div>
             <div class="action-row">
               <button id="generateBtn" class="btn primary">
                 <svg

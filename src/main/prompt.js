@@ -110,11 +110,24 @@ function isMostlyChinese(text) {
   return cjk >= Math.max(4, latin * 0.6);
 }
 
+const QUESTION_TRANSLATION_SYSTEM =
+  'You translate interview questions into Simplified Chinese. Keep technical terms, names and meaning accurate. Output ONLY the Simplified Chinese translation — no labels, no explanation, no Markdown.';
+
+function buildQuestionTranslationPrompt({ question }) {
+  const q = (question || '').trim();
+  return {
+    systemInstruction: QUESTION_TRANSLATION_SYSTEM,
+    userText: `Interviewer question:\n${q}\n\nSimplified Chinese translation:`,
+  };
+}
+
 module.exports = {
   buildPrompt,
   EXTRACTION_SYSTEM,
   buildExtractionUser,
   TRANSLATION_SYSTEM,
   buildTranslationPrompt,
+  QUESTION_TRANSLATION_SYSTEM,
+  buildQuestionTranslationPrompt,
   isMostlyChinese,
 };

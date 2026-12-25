@@ -5,8 +5,10 @@ const assert = require('node:assert');
 const {
   buildPrompt,
   buildTranslationPrompt,
+  buildQuestionTranslationPrompt,
   isMostlyChinese,
   TRANSLATION_SYSTEM,
+  QUESTION_TRANSLATION_SYSTEM,
 } = require('../src/main/prompt');
 
 test('buildPrompt: English mode adds a strict language rule', () => {
@@ -29,6 +31,15 @@ test('buildTranslationPrompt: includes question and answer', () => {
   assert.equal(systemInstruction, TRANSLATION_SYSTEM);
   assert.match(userText, /How would you debug it\?/);
   assert.match(userText, /I would start with observability\./);
+  assert.match(userText, /Simplified Chinese translation:/);
+});
+
+test('buildQuestionTranslationPrompt: translates the interviewer question', () => {
+  const { systemInstruction, userText } = buildQuestionTranslationPrompt({
+    question: 'Tell me about a time you improved a slow system.',
+  });
+  assert.equal(systemInstruction, QUESTION_TRANSLATION_SYSTEM);
+  assert.match(userText, /Tell me about a time you improved a slow system\./);
   assert.match(userText, /Simplified Chinese translation:/);
 });
 

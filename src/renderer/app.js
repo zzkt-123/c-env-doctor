@@ -428,6 +428,8 @@ async function startListening() {
     setLive(true);
     setListeningUI(true);
     setStatus('Listening', 'live');
+    window.api.setListeningState(true);
+    window.api.showOverlay();
     // 拿到权限后刷新设备名称
     listInputDevices();
   } catch (e) {
@@ -480,6 +482,7 @@ async function stopListening() {
   setLive(false);
   setListeningUI(false);
   setStatus('Idle');
+  window.api.setListeningState(false);
 }
 
 // ---------------- 生成答案 ----------------
@@ -503,6 +506,10 @@ function triggerGenerate() {
   if (translation) translation.textContent = '';
   const translationWrap = $('translationWrap');
   if (translationWrap) translationWrap.classList.add('hidden');
+  const qTranslation = $('questionTranslation');
+  if (qTranslation) qTranslation.textContent = '';
+  const qTranslationWrap = $('questionTranslationWrap');
+  if (qTranslationWrap) qTranslationWrap.classList.add('hidden');
   updateCounter('');
   $('generateBtn').disabled = true;
   $('cancelBtn').disabled = false;
@@ -690,6 +697,7 @@ async function saveSettings() {
 // ---------------- 事件绑定 ----------------
 function bindEvents() {
   $('toggleBtn').onclick = () => (state.listening ? stopListening() : startListening());
+  $('overlayBtn').onclick = () => window.api.showOverlay();
   $('settingsBtn').onclick = openSettings;
   $('closeSettings').onclick = () => $('settingsModal').classList.add('hidden');
   $('saveSettings').onclick = saveSettings;
@@ -800,6 +808,24 @@ function bindEvents() {
   // 语音识别事件（音频在渲染层采集，识别和密钥在主进程）
   window.api.onSttEvent(onSttEvent);
 
+  // 悬浮窗控制
+  window.api.onOverlayCommand((command) => {
+    if (command === 'toggle-listening') {
+      if (state.listening) stopListening();
+      else startListening();
+    } else if (command === 'start-listening') {
+      if (!state.listening) startListening();
+    } else if (command === 'stop-listening') {
+      if (state.listening) stopListening();
+    }
+  });
+
+  window.api.onSettingsChanged((next) => {
+    state.settings = next;
+    $('autoAnswer').checked = !!next.autoAnswer;
+    $('langSelect').value = next.sttLanguage || 'multi';
+  });
+
   // 生成事件流
   window.api.onAnswerStart(({ model, primary }) => {
     $('answer').textContent = '';
@@ -813,6 +839,28 @@ function bindEvents() {
     }
   });
   window.api.onAnswerComplete(() => {});
+  window.api.onQuestionTranslationStart(() => {
+    const wrap = $('questionTranslationWrap');
+    const el = $('questionTranslation');
+    if (wrap) wrap.classList.remove('hidden');
+    if (el) el.textContent = '';
+  });
+  window.api.onQuestionTranslationChunk(({ reqId, delta }) => {
+    if (reqId !== state.reqId) return;
+    const wrap = $('questionTranslationWrap');
+    const el = $('questionTranslation');
+    if (wrap) wrap.classList.remove('hidden');
+    if (el) el.textContent += delta;
+  });
+  window.api.onQuestionTranslationComplete(({ reqId, skipped }) => {
+    if (reqId !== state.reqId) return;
+    const wrap = $('questionTranslationWrap');
+    if (wrap && skipped) wrap.classList.add('hidden');
+  });
+  window.api.onQuestionTranslationError(({ reqId, message }) => {
+    if (reqId !== state.reqId) return;
+    toast(`问题翻译失败: ${message}`, true);
+  });
   window.api.onTranslationStart(() => {
     const wrap = $('translationWrap');
     const el = $('translation');
@@ -844,6 +892,10 @@ function bindEvents() {
     const box = $('questionBox');
     box.value = question; // 程序化赋值不会触发 input 事件
     state.autoQuestion = question;
+    const qTranslation = $('questionTranslation');
+    if (qTranslation) qTranslation.textContent = '';
+    const qTranslationWrap = $('questionTranslationWrap');
+    if (qTranslationWrap) qTranslationWrap.classList.add('hidden');
   });
   window.api.onAnswerChunk(({ reqId, delta }) => {
     if (reqId !== state.reqId) return;

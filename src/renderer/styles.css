@@ -771,6 +771,20 @@ select:focus {
   overflow: auto;
 }
 
+.question-translation {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid #eee7da;
+  border-radius: 9px;
+  background: #faf7f1;
+}
+.question-translation-text {
+  white-space: pre-wrap;
+  line-height: 1.55;
+  font-size: 13px;
+  color: #4f4638;
+}
+
 /* ---------------- settings sections / key status ---------------- */
 .setting-section {
   margin-bottom: 18px;
