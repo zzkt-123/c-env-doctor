@@ -13,5 +13,6 @@ settings.json
 settings.local.json
 secrets.json
 knowledge.json
+qa.json
 .venv/
 .venv-stt/

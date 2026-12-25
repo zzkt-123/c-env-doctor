@@ -988,6 +988,67 @@ select:focus {
   color: var(--translation-text);
 }
 
+/* ---------------- interview preparation / Q&A ---------------- */
+.modal-card.wide {
+  width: 680px;
+}
+.qa-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  max-height: 210px;
+  overflow-y: auto;
+}
+.qa-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+}
+.qa-list li:last-child {
+  border-bottom: none;
+}
+.qa-content {
+  flex: 1;
+  min-width: 0;
+}
+.qa-q {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.qa-a {
+  margin-top: 3px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.qa-remove {
+  flex: 0 0 auto;
+  border: none;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.qa-remove:hover {
+  color: var(--danger);
+  background: var(--doc-remove-hover-bg);
+}
+.qa-empty {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 4px 0 8px;
+}
+
 /* ---------------- settings sections / key status ---------------- */
 .setting-section {
   margin-bottom: 18px;

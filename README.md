@@ -28,6 +28,8 @@ The floating overlay (`Ctrl+Shift+H` to show/hide) keeps the interviewer's trans
   - Keys are used only in the Electron main process; the UI never receives or displays saved keys.
   - Microphone and system-audio streams are forwarded to the main process, so provider keys are not exposed to the renderer.
   - Logs and the repository contain no keys.
+- **Interview identity setup** — set your role, company, location, goal and background before the interview (for example, an internship in the United States). Answers are grounded in that identity.
+- **Q&A bank** — add your own question/answer pairs; the most relevant ones are injected into each answer, so the AI can follow your prepared facts and talking points.
 - **Context** — upload a résumé, paste a job description, or add notes; answers use the retrieved context.
 - **Auto-answer / hotkey** — press `Ctrl+A` (configurable), or enable auto-answer to generate after the interviewer pauses.
 - **Always-on-top window** (optional, off by default).
@@ -159,10 +161,11 @@ npm start
 
 1. 选择麦克风；面试官声音保持 `System Audio (Loopback)`（Windows 上按提示共享系统音频），或选择虚拟声卡输入。
 2. 点 Start Listening。
-3. 按 `Ctrl+A` 或点 Generate Answer；答案会显示在右侧，中文翻译在下面。
-4. 悬浮窗会自动弹出（也可点主界面“浮窗”或按 `Ctrl+Shift+H`）；悬浮窗会显示面试官英文、问题中文翻译、英文回答和中文翻译。
-5. 在设置里可以切换 Theme：默认是蓝色 Midnight Aurora，也可以选 Obsidian Glass、Graphite Minimal 或原来的浅色主题；悬浮窗会跟随。
-6. 关闭“Show Simplified Chinese translation”可以只显示原语言答案。
+3. 面试前先点顶部的**准备**：填写身份（岗位、公司、地点、目标、背景），并在 Q&A 里添加你准备好的问答（例如 “Tell me about yourself.” 的回答要点）。AI 回答时会优先参考匹配的问答。
+4. 按 `Ctrl+A` 或点 Generate Answer；答案会显示在右侧，中文翻译在下面。
+5. 悬浮窗会自动弹出（也可点主界面“浮窗”或按 `Ctrl+Shift+H`）；悬浮窗会显示面试官英文、问题中文翻译、英文回答和中文翻译。
+6. 在设置里可以切换 Theme：默认是蓝色 Midnight Aurora，也可以选 Obsidian Glass、Graphite Minimal 或原来的浅色主题；悬浮窗会跟随。
+7. 关闭“Show Simplified Chinese translation”可以只显示原语言答案。
 
 **注意**
 

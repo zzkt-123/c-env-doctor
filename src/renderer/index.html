@@ -64,6 +64,9 @@
           </svg>
           <span class="label">Start Listening</span>
         </button>
+        <button id="prepBtn" class="btn tiny" title="Set interview identity and Q&amp;A">
+          准备
+        </button>
         <button id="overlayBtn" class="btn tiny" title="Show floating overlay (Ctrl+Shift+H)">
           浮窗
         </button>
@@ -459,6 +462,84 @@
         </div>
         <div class="modal-foot">
           <button id="saveSettings" class="btn primary">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interview identity & Q&A modal -->
+    <div id="prepModal" class="modal hidden">
+      <div class="modal-card wide">
+        <div class="modal-head">
+          <h2>面试准备</h2>
+          <button id="closePrep" class="link-btn">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="setting-section">
+            <h3 class="section-title">身份设定 / Identity</h3>
+            <p class="note">
+              AI 会以这个身份、背景和经历来回答。例如：去美国参加实习的中国本科生。
+            </p>
+            <div class="setting-row">
+              <label class="setting">
+                <span>目标岗位 / Role</span>
+                <input type="text" id="prepRole" placeholder="Software Engineering Intern" />
+              </label>
+              <label class="setting">
+                <span>公司 / Company</span>
+                <input type="text" id="prepCompany" placeholder="e.g. A US tech company" />
+              </label>
+            </div>
+            <div class="setting-row">
+              <label class="setting">
+                <span>地点 / Location</span>
+                <input type="text" id="prepLocation" placeholder="United States" />
+              </label>
+              <label class="setting">
+                <span>目标 / Goal</span>
+                <input type="text" id="prepGoal" placeholder="Get the internship" />
+              </label>
+            </div>
+            <label class="setting">
+              <span>背景 / Background</span>
+              <textarea
+                id="prepBackground"
+                rows="4"
+                placeholder="e.g. I am a Chinese undergraduate majoring in Computer Science, with projects in ..."
+              ></textarea>
+            </label>
+          </div>
+
+          <div class="setting-section">
+            <h3 class="section-title">相关问答 / Q&amp;A</h3>
+            <p class="note">
+              把你准备好的问答放进来；AI 会优先参考与当前问题最相关的条目，再结合身份作答。
+            </p>
+            <ul id="qaList" class="qa-list"></ul>
+            <div class="qa-form">
+              <label class="setting">
+                <span>问题 / Question</span>
+                <input type="text" id="qaQuestion" placeholder="Tell me about yourself." />
+              </label>
+              <label class="setting">
+                <span>回答 / 要点 / Answer</span>
+                <textarea
+                  id="qaAnswer"
+                  rows="3"
+                  placeholder="Write the facts, experience, and talking points you want the AI to use."
+                ></textarea>
+              </label>
+              <div class="doc-actions">
+                <button id="addQA" class="btn primary tiny">添加问答</button>
+                <button id="clearQA" class="link-btn">清空全部</button>
+              </div>
+            </div>
+          </div>
+          <p class="note">
+            身份设定保存后会用于后续回答；问答会立即保存到本机，只有你选择的回答服务会收到相关片段。
+          </p>
+        </div>
+        <div class="modal-foot">
+          <button id="savePrep" class="btn primary">保存身份设定</button>
         </div>
       </div>
     </div>

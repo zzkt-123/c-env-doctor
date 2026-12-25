@@ -6,6 +6,7 @@ function buildPrompt({
   question,
   transcript,
   context,
+  qaContext,
   answerLanguage,
   maxChars,
   profile,
@@ -28,6 +29,7 @@ function buildPrompt({
   const lines = [
     '你是正在参加面试的候选人本人。下面会给出面试现场的对话片段 / 问题，以及可能相关的个人资料/知识库内容。',
     ...(strictLangRule ? [strictLangRule] : []),
+    '事实约束：只可使用【身份设定】、【用户准备的相关问答】、【资料】中明确出现的事实。不得编造项目名称、公司、数字、技术栈、职责或成果。信息不足时，用概括性表述或说明需要补充。',
     '请用第一人称、专业且自然的口吻，像在面试现场【口头作答】一样直接回答问题。',
     '要求：',
     `1) 严格控制在 ${maxChars} 字符以内（硬性上限），目标约 300 字、宁可更短。【大纲式，不要整段散文】：第一行一句话给结论/判断；随后 2-3 个以“- ”开头的精炼要点（关键词、工具、数字、取舍），能用词组就别用整句。`,
@@ -36,6 +38,7 @@ function buildPrompt({
     '4) 若资料中有相关信息务必优先采用并保持事实准确，资料无关则用你的专业知识作答；',
     '5) 给到的对话是实时语音识别结果，可能有重复、串音、口误、错别字——请自行容错，判断面试官【当前最可能在问的核心问题】，只回答这个问题；',
     `6) ${langRule}`,
+    '7) 如果提供了【用户准备的相关问答】，当前问题与其中某条相关时，优先采用该问答里的真实经历、事实和回答思路；不要逐字照抄，用自然口语表达；不相关时不要硬套。',
   ];
   if (jobDescription && jobDescription.trim()) {
     lines.push(
@@ -55,6 +58,11 @@ function buildPrompt({
 
   const parts = [];
   if (context) parts.push(`【可参考的个人资料 / 知识库】\n${context}\n`);
+  if (qaContext) {
+    parts.push(
+      `【用户准备的相关问答（按相关度挑选；匹配时优先采用其中的事实和回答思路）】\n${qaContext}\n`,
+    );
+  }
 
   const q = (question || '').trim();
   if (q) {

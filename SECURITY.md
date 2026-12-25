@@ -21,12 +21,12 @@ Please report security issues privately using GitHub's **Security advisories** (
 
 - `safeStorage` protects keys at rest against copying the file to another account/machine, but any code running as the same OS user (including malware) may be able to decrypt them. This is a limitation of local desktop apps.
 - The renderer has `contextIsolation: true` and `nodeIntegration: false`. The CSP is `connect-src 'self'`; the renderer does not talk to third-party APIs.
-- Settings and knowledge-base content (not keys) are stored unencrypted in `userData` for convenience.
+- Settings, identity/profile fields, knowledge-base content and the Q&A bank (not keys) are stored unencrypted in `userData` for convenience.
 
 ## Data handling
 
 - Microphone/system audio is sent to the selected ASR provider.
-- Transcript text, recent dialogue and selected knowledge-base excerpts are sent to the selected answer provider (Qwen / DeepSeek / Ollama).
+- Transcript text, recent dialogue, identity/profile fields, matching Q&A entries and selected knowledge-base excerpts are sent to the selected answer provider (Qwen / DeepSeek / Ollama).
 - Ollama and a future local ASR option keep the respective data local.
 - No telemetry or analytics is sent to the project authors.
 

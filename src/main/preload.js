@@ -28,6 +28,12 @@ contextBridge.exposeInMainWorld('api', {
   addTextDocument: (payload) => ipcRenderer.invoke('add-text-document', payload),
   pickJD: () => ipcRenderer.invoke('pick-jd'),
 
+  // Q&A bank
+  listQA: () => ipcRenderer.invoke('list-qa'),
+  addQA: (payload) => ipcRenderer.invoke('add-qa', payload),
+  removeQA: (id) => ipcRenderer.invoke('remove-qa', id),
+  clearQA: () => ipcRenderer.invoke('clear-qa'),
+
   // Permissions
   ensureMicPermission: () => ipcRenderer.invoke('ensure-mic-permission'),
   getScreenPermission: () => ipcRenderer.invoke('get-screen-permission'),

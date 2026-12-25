@@ -48,6 +48,13 @@ const DEFAULTS = {
   // Interview background and answering style
   interviewProfile: '',
 
+  // Structured interview identity (set before the interview)
+  identityRole: '',
+  identityCompany: '',
+  identityLocation: '',
+  identityBackground: '',
+  identityGoal: '',
+
   // Target job description
   jobDescription: '',
 };

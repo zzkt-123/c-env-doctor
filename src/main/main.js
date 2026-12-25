@@ -17,6 +17,7 @@ const {
 const settingsStore = require('./settings');
 const secrets = require('./secrets');
 const store = require('./store');
+const qa = require('./qa');
 const docs = require('./documents');
 const llm = require('./llm');
 const openaiCompat = require('./openaiCompat');
@@ -38,6 +39,17 @@ function publicSettings() {
     secretStatus: secrets.status(['qwen', 'deepseek', 'deepgram']),
     secretsAvailable: secrets.canEncrypt(),
   };
+}
+
+function buildIdentityText(s) {
+  const lines = [];
+  if (s.identityRole) lines.push(`目标岗位 / Role: ${s.identityRole}`);
+  if (s.identityCompany) lines.push(`公司 / Company: ${s.identityCompany}`);
+  if (s.identityLocation) lines.push(`地点 / Location: ${s.identityLocation}`);
+  if (s.identityGoal) lines.push(`目标 / Goal: ${s.identityGoal}`);
+  if (s.identityBackground) lines.push(`背景 / Background: ${s.identityBackground}`);
+  if (s.interviewProfile) lines.push(`补充说明 / Additional notes: ${s.interviewProfile}`);
+  return lines.join('\n');
 }
 
 function resolveProvider(s) {
@@ -362,6 +374,14 @@ ipcMain.handle('list-documents', () => store.summary());
 ipcMain.handle('remove-document', (_e, id) => store.remove(id));
 ipcMain.handle('clear-documents', () => store.clear());
 
+ipcMain.handle('list-qa', () => qa.summary());
+ipcMain.handle('add-qa', (_e, payload) => {
+  qa.add(payload && payload.question, payload && payload.answer);
+  return qa.summary();
+});
+ipcMain.handle('remove-qa', (_e, id) => qa.remove(id));
+ipcMain.handle('clear-qa', () => qa.clear());
+
 ipcMain.handle('pick-documents', async () => {
   const result = await dialog.showOpenDialog(mainWindow, {
     title: '选择面试资料（简历 / JD / 笔记等）',
@@ -497,13 +517,16 @@ ipcMain.on('generate-answer', async (_e, { reqId, question, transcript }) => {
   activeGen = { id: reqId, controller };
 
   const context = store.buildContext(currentSettings.maxContextChars || 60000);
+  const qaQuery = q || tr.split('\n').slice(-6).join('\n');
+  const qaContext = qa.buildContext(qaQuery);
   const { systemInstruction, userText } = prompt.buildPrompt({
     question: q,
     transcript: tr,
     context,
+    qaContext,
     answerLanguage: currentSettings.answerLanguage || 'auto',
     maxChars: currentSettings.maxChars || 500,
-    profile: currentSettings.interviewProfile || '',
+    profile: buildIdentityText(currentSettings),
     jobDescription: currentSettings.jobDescription || '',
   });
 

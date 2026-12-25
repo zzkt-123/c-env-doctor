@@ -23,6 +23,20 @@ test('buildPrompt: English mode adds a strict language rule', () => {
   assert.match(systemInstruction, /MUST be written in English/);
 });
 
+test('buildPrompt: Q&A context is injected as preferential context', () => {
+  const { userText } = buildPrompt({
+    question: 'Tell me about yourself.',
+    transcript: '',
+    context: '',
+    qaContext: 'Q: Tell me about yourself.\nA: I am a CS student.',
+    answerLanguage: 'en',
+    maxChars: 500,
+    profile: '',
+  });
+  assert.match(userText, /用户准备的相关问答/);
+  assert.match(userText, /I am a CS student/);
+});
+
 test('buildTranslationPrompt: includes question and answer', () => {
   const { systemInstruction, userText } = buildTranslationPrompt({
     answer: 'I would start with observability.',

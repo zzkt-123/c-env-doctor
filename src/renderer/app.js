@@ -709,9 +709,109 @@ async function saveSettings() {
   );
 }
 
+// ---------------- 面试准备 / 身份 / Q&A ----------------
+async function refreshQA() {
+  const items = await window.api.listQA();
+  const ul = $('qaList');
+  ul.innerHTML = '';
+  if (!items || !items.length) {
+    const li = document.createElement('li');
+    li.className = 'qa-empty';
+    li.textContent = '还没有问答。添加几条，AI 会优先参考。';
+    ul.appendChild(li);
+    return;
+  }
+  items.forEach((item) => {
+    const li = document.createElement('li');
+    const content = document.createElement('div');
+    content.className = 'qa-content';
+    const q = document.createElement('div');
+    q.className = 'qa-q';
+    q.textContent = item.question;
+    const a = document.createElement('div');
+    a.className = 'qa-a';
+    a.textContent = item.answer;
+    content.appendChild(q);
+    content.appendChild(a);
+    const rm = document.createElement('button');
+    rm.className = 'qa-remove';
+    rm.textContent = 'Remove';
+    rm.onclick = async () => {
+      await window.api.removeQA(item.id);
+      await refreshQA();
+    };
+    li.appendChild(content);
+    li.appendChild(rm);
+    ul.appendChild(li);
+  });
+}
+
+function openPrep() {
+  const s = state.settings;
+  $('prepRole').value = s.identityRole || '';
+  $('prepCompany').value = s.identityCompany || '';
+  $('prepLocation').value = s.identityLocation || '';
+  $('prepGoal').value = s.identityGoal || '';
+  $('prepBackground').value = s.identityBackground || '';
+  $('qaQuestion').value = '';
+  $('qaAnswer').value = '';
+  refreshQA();
+  $('prepModal').classList.remove('hidden');
+}
+
+async function savePrep() {
+  const pendingQ = $('qaQuestion').value.trim();
+  const pendingA = $('qaAnswer').value.trim();
+  if (pendingQ || pendingA) {
+    if (!pendingQ || !pendingA) {
+      toast('问答需要同时填写问题和回答', true);
+      return;
+    }
+    await window.api.addQA({ question: pendingQ, answer: pendingA });
+    $('qaQuestion').value = '';
+    $('qaAnswer').value = '';
+    await refreshQA();
+  }
+
+  const partial = {
+    identityRole: $('prepRole').value.trim(),
+    identityCompany: $('prepCompany').value.trim(),
+    identityLocation: $('prepLocation').value.trim(),
+    identityGoal: $('prepGoal').value.trim(),
+    identityBackground: $('prepBackground').value.trim(),
+  };
+  state.settings = await window.api.saveSettings(partial);
+  $('prepModal').classList.add('hidden');
+  toast('身份设定已保存');
+}
+
+async function addQA() {
+  const question = $('qaQuestion').value.trim();
+  const answer = $('qaAnswer').value.trim();
+  if (!question || !answer) {
+    toast('请填写问题和回答', true);
+    return;
+  }
+  await window.api.addQA({ question, answer });
+  $('qaQuestion').value = '';
+  $('qaAnswer').value = '';
+  await refreshQA();
+  toast('已添加到问答库');
+}
+
 // ---------------- 事件绑定 ----------------
 function bindEvents() {
   $('toggleBtn').onclick = () => (state.listening ? stopListening() : startListening());
+  $('prepBtn').onclick = openPrep;
+  $('closePrep').onclick = () => $('prepModal').classList.add('hidden');
+  $('savePrep').onclick = savePrep;
+  $('addQA').onclick = addQA;
+  $('clearQA').onclick = async () => {
+    if (!window.confirm('清空全部问答？')) return;
+    await window.api.clearQA();
+    await refreshQA();
+    toast('问答库已清空');
+  };
   $('overlayBtn').onclick = () => window.api.showOverlay();
   $('settingsBtn').onclick = openSettings;
   $('closeSettings').onclick = () => $('settingsModal').classList.add('hidden');
