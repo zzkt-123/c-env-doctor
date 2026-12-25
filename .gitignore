@@ -1,22 +1,14 @@
-# dependencies
 node_modules/
-
-# build output
-out/
 dist/
-*.tsbuildinfo
-
-# packaged extension
-*.vsix
-
-# test workspace
-.vscode-test/
-
-# logs & os files
+out/
+.electron-cache/
 *.log
-npm-debug.log*
 .DS_Store
-Thumbs.db
 
-# local env
+# Secrets / local config — never commit real keys
 .env
+.env.*
+!.env.example
+settings.json
+settings.local.json
+knowledge.json
