@@ -11,4 +11,7 @@ out/
 !.env.example
 settings.json
 settings.local.json
+secrets.json
 knowledge.json
+.venv/
+.venv-stt/

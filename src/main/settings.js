@@ -63,7 +63,7 @@ function settingsPath() {
 
 function readRaw() {
   try {
-    const raw = fs.readFileSync(settingsPath(), 'utf8');
+    const raw = fs.readFileSync(settingsPath(), 'utf8').replace(/^\uFEFF/, '');
     return JSON.parse(raw);
   } catch (_e) {
     return {};

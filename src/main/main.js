@@ -44,8 +44,14 @@ function resolveProvider(s) {
   const models = [model, ...(p.fallbacks || [])].filter((m, i, a) => a.indexOf(m) === i);
 
   let baseURL = p.baseURLField ? s[p.baseURLField] || p.baseURL : p.baseURL;
-  if (id === 'qwen' && s.qwenRegion === 'ap-southeast-1' && p.baseURLIntl) {
-    baseURL = p.baseURLIntl;
+  if (id === 'qwen') {
+    const intl = s.qwenRegion === 'ap-southeast-1';
+    if (s.qwenWorkspaceId) {
+      const host = intl ? 'ap-southeast-1.maas.aliyuncs.com' : 'cn-beijing.maas.aliyuncs.com';
+      baseURL = `https://${s.qwenWorkspaceId}.${host}/compatible-mode/v1/chat/completions`;
+    } else if (intl && p.baseURLIntl) {
+      baseURL = p.baseURLIntl;
+    }
   }
 
   return {
@@ -455,9 +461,7 @@ ipcMain.on('generate-answer', async (_e, { reqId, question, transcript }) => {
     send('answer-complete', {});
 
     const shouldTranslate =
-      currentSettings.bilingual !== false &&
-      !!answerText &&
-      !prompt.isMostlyChinese(answerText);
+      currentSettings.bilingual !== false && !!answerText && !prompt.isMostlyChinese(answerText);
 
     if (shouldTranslate) {
       send('translation-start', {});

@@ -2,18 +2,38 @@
 
 ## Reporting a vulnerability
 
-Please report security issues privately via GitHub's **"Report a vulnerability"** (Security advisories) on this repository, rather than opening a public issue. We'll acknowledge and respond as soon as we can.
+Please report security issues privately using GitHub's **Security advisories** ("Report a vulnerability") on this repository. Do not open a public issue for key-handling or data-leak problems.
 
-## Where secrets live
+## Where API keys live
 
-- API keys (Deepgram, DeepSeek, Gemini, OpenAI) are stored **only** in the local Electron `userData` directory (`settings.json`). They are never written to the repository and are sent only to their respective provider APIs.
-- There are no secrets committed to this repo; CI does not require provider keys.
+- API keys are entered in the app's Settings dialog and sent to the Electron main process through IPC.
+- The main process encrypts each key with `safeStorage.encryptString()` and stores only the ciphertext in `userData/secrets.json`:
+  - Windows: DPAPI, bound to the current Windows user account.
+  - macOS: Keychain-backed.
+  - Linux: the available desktop secret store; if `safeStorage` is unavailable, keys are not persisted.
+- The renderer never receives saved key values. `get-settings` returns only a boolean `secretStatus` map.
+- The renderer cannot request a key. It can only save a new value, delete one, or clear all.
+- Keys are not written to `settings.json`, logs, crash reports, `.env.example`, or the repository.
+- Audio capture happens in the renderer, but **STT network connections are made in the main process** (Deepgram and Qwen3-ASR WebSockets), so the STT key is not present in renderer code or DevTools.
+- LLM requests are also made in the main process.
 
-## Known trade-offs
+## Known trade-offs and remaining risk
 
-- **Deepgram key in the renderer.** Live transcription uses a browser `WebSocket` with subprotocol token auth (`['token', <key>]`) directly from the renderer process. This avoids shipping the Deepgram SDK/bundler, but means the key is present in the renderer. For a local single-user desktop app this is an accepted trade-off. A hardening option (proxying the Deepgram stream through the main process) is welcome as a contribution.
-- **Renderer hardening.** `contextIsolation` is enabled and `nodeIntegration` is disabled; the renderer talks to the main process only through the `preload.js` `contextBridge`. A `Content-Security-Policy` restricts network egress to the providers the app uses.
+- `safeStorage` protects keys at rest against copying the file to another account/machine, but any code running as the same OS user (including malware) may be able to decrypt them. This is a limitation of local desktop apps.
+- The renderer has `contextIsolation: true` and `nodeIntegration: false`. The CSP is `connect-src 'self'`; the renderer does not talk to third-party APIs.
+- Settings and knowledge-base content (not keys) are stored unencrypted in `userData` for convenience.
 
 ## Data handling
 
-See the [Privacy](README.md#-privacy--what-leaves-your-machine) section of the README for exactly what data is sent to which third party. Choosing **Ollama** as the answer provider keeps answer generation fully local.
+- Microphone/system audio is sent to the selected ASR provider.
+- Transcript text, recent dialogue and selected knowledge-base excerpts are sent to the selected answer provider (Qwen / DeepSeek / Ollama).
+- Ollama and a future local ASR option keep the respective data local.
+- No telemetry or analytics is sent to the project authors.
+
+## If a key is exposed
+
+Revoke it in the provider console, create a new key, and update it in the app. The app has a **Clear all saved API keys** button.
+
+## Secure reporting
+
+Please include the affected version, steps to reproduce, and whether audio/transcripts or keys may have been exposed. Do not include real API keys in a report.

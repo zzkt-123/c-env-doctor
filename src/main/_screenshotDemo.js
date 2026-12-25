@@ -35,9 +35,14 @@ function demoJs() {
 
   const answer = [
     'Reduced payment confirmation latency 40% by fixing a settlement-pipeline bottleneck.',
-    '- Profiled it: a synchronous DB write in the hot path caused backpressure; moved it to an async Kafka consumer.',
-    '- Team was wary of eventual consistency for payments — ran a 5% canary with zero reconciliation errors.',
-    '- Result: P99 latency 2.3s → 1.4s, and checkout conversion went up.',
+    '- Moved a synchronous DB write off the hot path to an async Kafka consumer.',
+    '- Result: P99 latency 2.3s → 1.4s; checkout conversion went up.',
+  ].join('\n');
+
+  const translation = [
+    '通过解决结算流水线瓶颈，将支付确认延迟降低了 40%。',
+    '- 将热路径上的同步数据库写入改为异步 Kafka 消费者。',
+    '- 结果：P99 延迟从 2.3 秒降到 1.4 秒，结账转化率提升。',
   ].join('\n');
 
   const counter = `${[...answer].length} / 500 chars`;
@@ -50,7 +55,11 @@ function demoJs() {
     $('liveIndicator').classList.add('hidden');
     $('questionBox').value = ${JSON.stringify(question)};
     $('answer').textContent = ${JSON.stringify(answer)};
+    $('translation').textContent = ${JSON.stringify(translation)};
+    $('translationWrap').classList.remove('hidden');
     $('charCounter').textContent = ${JSON.stringify(counter)};
+    var docs = document.querySelector('.docs-card');
+    if (docs) docs.style.display = 'none';
     var m = $('micSelect'); if (m) m.innerHTML = '<option>Default — Internal Microphone</option>';
     var b = $('toggleBtn');
     b.classList.remove('primary');

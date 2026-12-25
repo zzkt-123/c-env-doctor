@@ -734,11 +734,25 @@ select:focus {
   background-clip: padding-box;
 }
 
+.hidden {
+  display: none !important;
+}
+
 /* ---------------- bilingual answer ---------------- */
+.answer-body {
+  display: flex;
+  flex-direction: column;
+}
+.answer-body .answer {
+  height: auto;
+  flex: 0 0 auto;
+  min-height: 80px;
+}
 .translation-wrap {
   margin-top: 14px;
   padding-top: 12px;
   border-top: 1px dashed #e2dacd;
+  flex: 0 0 auto;
 }
 .translation-label {
   font-size: 11px;

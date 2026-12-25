@@ -18,8 +18,16 @@ function buildPrompt({
         ? 'Answer in English.'
         : '使用与问题相同的语言作答。';
 
+  const strictLangRule =
+    answerLanguage === 'en'
+      ? 'IMPORTANT: Regardless of the language of the question or transcript, your answer MUST be written in English.'
+      : answerLanguage === 'zh'
+        ? 'IMPORTANT: 无论问题或对话是什么语言，你的回答必须使用简体中文。'
+        : '';
+
   const lines = [
     '你是正在参加面试的候选人本人。下面会给出面试现场的对话片段 / 问题，以及可能相关的个人资料/知识库内容。',
+    ...(strictLangRule ? [strictLangRule] : []),
     '请用第一人称、专业且自然的口吻，像在面试现场【口头作答】一样直接回答问题。',
     '要求：',
     `1) 严格控制在 ${maxChars} 字符以内（硬性上限），目标约 300 字、宁可更短。【大纲式，不要整段散文】：第一行一句话给结论/判断；随后 2-3 个以“- ”开头的精炼要点（关键词、工具、数字、取舍），能用词组就别用整句。`,

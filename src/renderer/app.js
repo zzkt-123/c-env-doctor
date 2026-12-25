@@ -577,9 +577,21 @@ function updateKeyStatus() {
 
   const note = $('singleKeyNote');
   if (note) {
-    note.textContent = status.qwen
-      ? 'Qwen 语音识别和 Qwen 回答共用这个 Key。'
-      : '单 Key 模式：Qwen 语音识别 + Qwen 回答只需要一个阿里云百炼 API Key。';
+    const stt = $('setSttProvider') && $('setSttProvider').value;
+    const provider = $('setProvider') && $('setProvider').value;
+    if (stt === 'qwen' && provider === 'qwen') {
+      note.textContent = status.qwen
+        ? 'Qwen 语音识别和 Qwen 回答共用这个 Key（单 Key 模式）。'
+        : '单 Key 模式：Qwen 语音识别 + Qwen 回答只需要一个阿里云百炼 API Key。';
+    } else if (stt === 'deepgram' && provider === 'qwen') {
+      note.textContent = '需要两个 Key：Deepgram Key 用于听，Qwen Key 用于生成回答。';
+    } else if (stt === 'qwen' && provider === 'deepseek') {
+      note.textContent = '需要两个 Key：Qwen Key 用于听，DeepSeek Key 用于生成回答。';
+    } else if (stt === 'deepgram' && provider === 'deepseek') {
+      note.textContent = '需要两个 Key：Deepgram Key 用于听，DeepSeek Key 用于生成回答。';
+    } else {
+      note.textContent = '请根据所选语音识别和回答服务准备对应的 API Key。';
+    }
   }
 }
 
@@ -590,11 +602,12 @@ function syncSettingsVisibility() {
     const el = $(id);
     if (el) el.classList.toggle('hidden', !on);
   };
-  show('qwenSttFields', stt === 'qwen');
+  show('qwenSttFields', stt === 'qwen' || provider === 'qwen');
   show('deepgramFields', stt === 'deepgram');
   show('qwenAnswerFields', provider === 'qwen');
   show('deepseekFields', provider === 'deepseek');
   show('ollamaFields', provider === 'ollama');
+  updateKeyStatus();
 }
 
 function openSettings() {
@@ -667,7 +680,9 @@ async function saveSettings() {
   $('settingsModal').classList.add('hidden');
   updateCounter($('answer').textContent);
   toast(
-    keyErrors.length ? `Settings saved, but API key errors: ${keyErrors.join('; ')}` : 'Settings saved',
+    keyErrors.length
+      ? `Settings saved, but API key errors: ${keyErrors.join('; ')}`
+      : 'Settings saved',
     keyErrors.length > 0,
   );
 }
@@ -681,7 +696,7 @@ function bindEvents() {
   $('setSttProvider').onchange = syncSettingsVisibility;
   $('setProvider').onchange = syncSettingsVisibility;
   $('clearKeys').onclick = async () => {
-    if (!confirm('Clear all saved API keys? You will need to enter them again.')) return;
+    if (!window.confirm('Clear all saved API keys? You will need to enter them again.')) return;
     await window.api.clearSecrets();
     state.settings = await window.api.getSettings();
     updateKeyStatus();

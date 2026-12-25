@@ -22,7 +22,8 @@ function canEncrypt() {
 function loadAll() {
   if (cache) return cache;
   try {
-    const parsed = JSON.parse(fs.readFileSync(filePath(), 'utf8'));
+    const text = fs.readFileSync(filePath(), 'utf8').replace(/^\uFEFF/, '');
+    const parsed = JSON.parse(text);
     cache = parsed && typeof parsed === 'object' ? parsed : {};
   } catch (_e) {
     cache = {};
