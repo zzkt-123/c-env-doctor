@@ -1,6 +1,7 @@
 'use strict';
 
 const $ = (id) => document.getElementById(id);
+const tr = (key, vars) => window.I18N.t(key, vars);
 const THEMES = ['light', 'midnight', 'obsidian', 'graphite'];
 
 function applyTheme(theme) {
@@ -37,7 +38,7 @@ function renderTranscript() {
   const lines = state.interviewerFinal.slice(-30).map((text) => ({ text, interim: false }));
   if (state.interviewerInterim) lines.push({ text: state.interviewerInterim, interim: true });
   if (!lines.length) {
-    el.innerHTML = '<div class="ov-empty">等待面试官说话…</div>';
+    el.innerHTML = `<div class="ov-empty">${tr('ov.waitingTranscript')}</div>`;
     return;
   }
   el.innerHTML = lines
@@ -61,7 +62,7 @@ function escapeHtml(text) {
 
 function renderQuestion() {
   const q = state.question.trim();
-  $('ovQuestion').textContent = q || '等待识别…';
+  $('ovQuestion').textContent = q || tr('ov.waitingQuestion');
   const wrap = $('ovQuestionTranslationWrap');
   const zh = state.questionZh.trim();
   wrap.classList.toggle('hidden', !zh);
@@ -70,7 +71,7 @@ function renderQuestion() {
 
 function renderAnswer() {
   const a = state.answer.trim();
-  $('ovAnswer').textContent = a || '等待生成…';
+  $('ovAnswer').textContent = a || tr('ov.waitingAnswer');
   const wrap = $('ovAnswerTranslationWrap');
   const zh = state.answerZh.trim();
   wrap.classList.toggle('hidden', !zh);
@@ -78,9 +79,12 @@ function renderAnswer() {
 }
 
 function updateListeningUi() {
-  $('ovStartBtn').textContent = state.listening ? '停止监听' : '开始监听';
+  $('ovStartBtn').textContent = state.listening ? tr('ov.stop') : tr('ov.start');
   $('ovStartBtn').classList.toggle('primary', !state.listening);
-  setStatus(state.listening ? '监听中' : '空闲', state.listening ? 'live' : '');
+  setStatus(
+    state.listening ? tr('ov.statusListening') : tr('ov.statusIdle'),
+    state.listening ? 'live' : '',
+  );
 }
 
 function bindEvents() {
@@ -124,7 +128,7 @@ function bindEvents() {
     state.answer = '';
     state.answerZh = '';
     renderAnswer();
-    setStatus('回答中…', 'live');
+    setStatus(tr('ov.statusAnswering'), 'live');
   });
 
   window.api.onAnswerChunk(({ reqId, delta }) => {
@@ -152,7 +156,7 @@ function bindEvents() {
   });
   window.api.onQuestionTranslationError(({ reqId }) => {
     if (reqId !== state.reqId) return;
-    setStatus('问题翻译失败', 'error');
+    setStatus(tr('ov.statusQuestionTranslationError'), 'error');
   });
 
   window.api.onTranslationStart(() => {
@@ -173,17 +177,17 @@ function bindEvents() {
   });
   window.api.onTranslationError(({ reqId }) => {
     if (reqId !== state.reqId) return;
-    setStatus('翻译失败', 'error');
+    setStatus(tr('ov.statusTranslationError'), 'error');
   });
 
   window.api.onAnswerDone(({ reqId, aborted }) => {
     if (reqId && reqId !== state.reqId) return;
-    setStatus(aborted ? '已停止' : '回答完成', aborted ? '' : 'live');
+    setStatus(aborted ? tr('ov.statusStopped') : tr('ov.statusDone'), aborted ? '' : 'live');
   });
   window.api.onAnswerError(({ reqId, message }) => {
     if (reqId && reqId !== state.reqId) return;
-    setStatus('生成失败', 'error');
-    $('ovAnswer').textContent = message || '生成失败';
+    setStatus(tr('ov.statusFailed'), 'error');
+    $('ovAnswer').textContent = message || tr('ov.statusFailed');
   });
 
   window.api.onListeningState((listening) => {
@@ -193,9 +197,15 @@ function bindEvents() {
 
   window.api.onSettingsChanged((next) => {
     state.settings = next;
+    window.I18N.setLanguage(next.uiLanguage || 'auto');
+    window.I18N.apply(document);
     $('ovAuto').checked = !!next.autoAnswer;
     updateProviderLabel(next);
     applyTheme(next.theme || 'midnight');
+    renderTranscript();
+    renderQuestion();
+    renderAnswer();
+    updateListeningUi();
   });
 }
 
@@ -215,6 +225,8 @@ function updateProviderLabel(s) {
 async function init() {
   bindEvents();
   state.settings = await window.api.getSettings();
+  window.I18N.setLanguage(state.settings.uiLanguage || 'auto');
+  window.I18N.apply(document);
   applyTheme(state.settings.theme || 'midnight');
   state.listening = await window.api.getListeningState();
   $('ovAuto').checked = !!state.settings.autoAnswer;

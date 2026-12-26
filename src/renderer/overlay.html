@@ -21,44 +21,59 @@
           <span id="ovStatus" class="ov-status">Idle</span>
         </div>
         <div class="ov-controls">
-          <button id="ovStartBtn" class="ov-btn primary" type="button">开始监听</button>
-          <button id="ovAnswerBtn" class="ov-btn" type="button">生成回答</button>
+          <button id="ovStartBtn" class="ov-btn primary" type="button" data-i18n="ov.start">
+            开始监听
+          </button>
+          <button id="ovAnswerBtn" class="ov-btn" type="button" data-i18n="ov.generate">
+            生成回答
+          </button>
           <label class="ov-auto">
             <input id="ovAuto" type="checkbox" />
-            <span>自动回答</span>
+            <span data-i18n="ov.auto">自动回答</span>
           </label>
-          <button id="ovHideBtn" class="ov-btn ghost" type="button" title="隐藏悬浮窗">隐藏</button>
+          <button
+            id="ovHideBtn"
+            class="ov-btn ghost"
+            type="button"
+            title="隐藏悬浮窗"
+            data-i18n="ov.hide"
+            data-i18n-title="ov.hideTitle"
+          >
+            隐藏
+          </button>
         </div>
       </header>
 
       <main class="ov-body">
         <section class="ov-panel">
           <div class="ov-panel-head">
-            <span class="ov-panel-title">面试官</span>
-            <span class="ov-panel-sub">English transcript</span>
+            <span class="ov-panel-title" data-i18n="ov.transcriptTitle">面试官</span>
+            <span class="ov-panel-sub" data-i18n="ov.transcriptSub">English transcript</span>
           </div>
           <div id="ovTranscript" class="ov-transcript"></div>
         </section>
 
         <section class="ov-panel">
           <div class="ov-panel-head">
-            <span class="ov-panel-title">问题与建议回答</span>
-            <span class="ov-panel-sub">Question · Answer · 中文翻译</span>
+            <span class="ov-panel-title" data-i18n="ov.qaTitle">问题与建议回答</span>
+            <span class="ov-panel-sub" data-i18n="ov.qaSub">Question · Answer · 中文翻译</span>
           </div>
           <div class="ov-answer-scroll">
             <div class="ov-block">
-              <div class="ov-label">面试官的问题</div>
-              <div id="ovQuestion" class="ov-question">等待识别…</div>
+              <div class="ov-label" data-i18n="ov.questionLabel">面试官的问题</div>
+              <div id="ovQuestion" class="ov-question" data-i18n="ov.waitingQuestion">
+                等待识别…
+              </div>
               <div id="ovQuestionTranslationWrap" class="ov-translation hidden">
-                <div class="ov-label">中文翻译</div>
+                <div class="ov-label" data-i18n="ov.translationLabel">中文翻译</div>
                 <div id="ovQuestionTranslation" class="ov-translation-text"></div>
               </div>
             </div>
             <div class="ov-block">
-              <div class="ov-label">建议回答</div>
-              <div id="ovAnswer" class="ov-answer">等待生成…</div>
+              <div class="ov-label" data-i18n="ov.answerLabel">建议回答</div>
+              <div id="ovAnswer" class="ov-answer" data-i18n="ov.waitingAnswer">等待生成…</div>
               <div id="ovAnswerTranslationWrap" class="ov-translation hidden">
-                <div class="ov-label">中文翻译</div>
+                <div class="ov-label" data-i18n="ov.translationLabel">中文翻译</div>
                 <div id="ovAnswerTranslation" class="ov-translation-text"></div>
               </div>
             </div>
@@ -67,11 +82,12 @@
       </main>
 
       <footer class="ov-footer">
-        <span>Ctrl+A 生成回答</span>
-        <span>Ctrl+Shift+H 显示 / 隐藏浮窗</span>
+        <span data-i18n="ov.footerAnswer">Ctrl+A 生成回答</span>
+        <span data-i18n="ov.footerOverlay">Ctrl+Shift+H 显示 / 隐藏浮窗</span>
         <span id="ovProvider" class="ov-provider"></span>
       </footer>
     </div>
+    <script src="i18n.js"></script>
     <script src="overlay.js"></script>
   </body>
 </html>

@@ -42,6 +42,9 @@ const DEFAULTS = {
   // Show a Simplified Chinese translation below the answer
   bilingual: true,
 
+  // UI language: auto / zh / en
+  uiLanguage: 'auto',
+
   // UI theme: midnight / obsidian / graphite / light
   theme: 'midnight',
 

@@ -202,6 +202,10 @@
   height: 20px;
 }
 
+.transcript-zone .transcript-empty p {
+  max-width: 440px;
+}
+
 .transcript-zone .msg {
   max-width: 76%;
 }

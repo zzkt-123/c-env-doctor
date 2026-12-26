@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0] — 2026-12-26
+
+### Added
+
+- Chinese / English UI switch (`auto` / `zh` / `en`) for the main window and overlay.
+- All settings, prep, context drawer, empty states, statuses, and overlay labels are localized.
+- README screenshots refreshed for the new Focus Deck layout, rounded font, and Chinese UI.
+
 ## [0.2.0] — 2026-12-26
 
 ### Changed

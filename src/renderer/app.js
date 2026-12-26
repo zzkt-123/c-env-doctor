@@ -1,6 +1,7 @@
 'use strict';
 
 const $ = (id) => document.getElementById(id);
+const tr = (key, vars) => window.I18N.t(key, vars);
 
 const THEMES = ['light', 'midnight', 'obsidian', 'graphite'];
 
@@ -62,7 +63,7 @@ const MIC_SVG =
 function showEmptyState() {
   $('transcript').innerHTML =
     `<div class="transcript-empty"><div class="empty-mic">${MIC_SVG}</div>` +
-    '<p>Once you start listening, the conversation between the interviewer and candidate will appear here.</p></div>';
+    `<p>${tr('transcript.empty')}</p></div>`;
 }
 
 function clearEmptyState() {
@@ -86,7 +87,8 @@ function addDaySeparator() {
   const sep = document.createElement('div');
   sep.className = 'day-sep';
   const clock = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-  sep.textContent = `Today · ${clock}`;
+  sep.dataset.time = clock;
+  sep.textContent = tr('transcript.today', { time: clock });
   t.appendChild(sep);
 }
 
@@ -111,7 +113,9 @@ function avatarEl(role) {
 function metaEl(role, rightText) {
   const m = document.createElement('div');
   m.className = 'msg-meta';
-  const who = `<span class="who">${role === 'interviewee' ? 'You' : 'Interviewer'}</span>`;
+  const who = `<span class="who">${
+    role === 'interviewee' ? tr('transcript.you') : tr('transcript.interviewer')
+  }</span>`;
   const ts = `<span class="ts">${rightText}</span>`;
   m.innerHTML = role === 'interviewee' ? `${ts} ${who}` : `${who} ${ts}`;
   return m;
@@ -138,7 +142,8 @@ function appendFinalLine(role, text) {
     const badge = document.createElement('div');
     badge.className = 'badge';
     badge.innerHTML =
-      '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/></svg> Question detected';
+      '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/></svg> <span class="badge-text"></span>';
+    badge.querySelector('.badge-text').textContent = tr('transcript.detected');
     main.appendChild(badge);
   }
 
@@ -157,7 +162,7 @@ function updateInterim(role, text) {
     el.className = `msg ${role === 'interviewee' ? 'you' : 'interviewer'} interim`;
     const main = document.createElement('div');
     main.className = 'msg-main';
-    main.appendChild(metaEl(role, 'live'));
+    main.appendChild(metaEl(role, tr('transcript.liveShort')));
     const bubble = document.createElement('div');
     bubble.className = 'bubble';
     main.appendChild(bubble);
@@ -292,17 +297,17 @@ async function listInputDevices() {
     inputs.forEach((d, i) => {
       const opt = document.createElement('option');
       opt.value = d.deviceId;
-      opt.textContent = d.label || `Microphone ${i + 1}`;
+      opt.textContent = d.label || tr('device.microphone', { n: i + 1 });
       micSel.appendChild(opt);
     });
     if (prevMic) micSel.value = prevMic;
 
     // 系统音源：保留 loopback 选项 + 追加可选输入设备（如 BlackHole）
-    sysSel.innerHTML = '<option value="__loopback__">System Audio (Loopback)</option>';
+    sysSel.innerHTML = `<option value="__loopback__">${tr('topbar.loopback')}</option>`;
     inputs.forEach((d, i) => {
       const opt = document.createElement('option');
       opt.value = d.deviceId;
-      opt.textContent = d.label || `Input ${i + 1}`;
+      opt.textContent = d.label || tr('device.input', { n: i + 1 });
       sysSel.appendChild(opt);
     });
     if (prevSys) sysSel.value = prevSys;
@@ -326,16 +331,13 @@ async function handleSystemCaptureError(e, sysVal) {
   if (sysVal === '__loopback__') {
     const status = await window.api.getScreenPermission();
     if (status !== 'granted') {
-      toast(
-        'System audio needs Screen Recording permission. Opening Settings — enable “Electron”, then restart the app.',
-        true,
-      );
-      setStatus('Grant Screen Recording, then restart', 'error');
+      toast(tr('toast.systemPermission'), true);
+      setStatus(tr('status.screenPermission'), 'error');
       window.api.openScreenSettings();
       return;
     }
   }
-  toast('Couldn’t capture system audio: ' + e.message + ' — continuing with mic only', true);
+  toast(tr('toast.systemCaptureFailed', { message: e.message }), true);
 }
 
 async function getSystemStream(value) {
@@ -375,7 +377,7 @@ function setListeningUI(on) {
   const btn = $('toggleBtn');
   btn.classList.toggle('primary', !on);
   btn.classList.toggle('danger', on);
-  btn.querySelector('.label').textContent = on ? 'Stop Listening' : 'Start Listening';
+  btn.querySelector('.label').textContent = on ? tr('topbar.stop') : tr('topbar.start');
   const icon = on
     ? '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>'
     : '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
@@ -390,16 +392,16 @@ async function startListening() {
   if (!state.settings.secretStatus || !state.settings.secretStatus[keyName]) {
     const label =
       sttProvider === 'deepgram'
-        ? 'Deepgram'
+        ? tr('provider.deepgram')
         : sttProvider === 'deepseek'
-          ? 'DeepSeek'
-          : 'Qwen (Alibaba Bailian)';
-    toast(`Add your ${label} API key in Settings first`, true);
+          ? tr('provider.deepseek')
+          : tr('provider.qwenFull');
+    toast(tr('toast.missingKey', { provider: label }), true);
     openSettings();
     return;
   }
 
-  setStatus('Initializing…');
+  setStatus(tr('status.initializing'));
   try {
     await window.api.ensureMicPermission();
     const micStream = await getMicStream($('micSelect').value);
@@ -419,7 +421,7 @@ async function startListening() {
 
     const micStart = await window.api.sttStart({ role: 'interviewee' });
     if (!micStart || !micStart.ok) {
-      throw new Error((micStart && micStart.error) || 'Failed to start speech recognition');
+      throw new Error((micStart && micStart.error) || tr('error.startSpeech'));
     }
     await wireStream(micStream, (chunk) =>
       window.api.sttAudio({ role: 'interviewee', data: chunk }),
@@ -429,7 +431,7 @@ async function startListening() {
     if (sysStream) {
       const sysStart = await window.api.sttStart({ role: 'interviewer' });
       if (!sysStart || !sysStart.ok) {
-        throw new Error((sysStart && sysStart.error) || 'Failed to start speech recognition');
+        throw new Error((sysStart && sysStart.error) || tr('error.startSpeech'));
       }
       await wireStream(sysStream, (chunk) =>
         window.api.sttAudio({ role: 'interviewer', data: chunk }),
@@ -444,15 +446,15 @@ async function startListening() {
     if (!$('transcript').querySelector('.day-sep')) addDaySeparator();
     setLive(true);
     setListeningUI(true);
-    setStatus('Listening', 'live');
+    setStatus(tr('status.listening'), 'live');
     window.api.setListeningState(true);
     window.api.showOverlay();
     // 拿到权限后刷新设备名称
     listInputDevices();
   } catch (e) {
     console.error(e);
-    setStatus('Failed to start', 'error');
-    toast('Failed to start: ' + e.message, true);
+    setStatus(tr('status.failed'), 'error');
+    toast(tr('toast.startFailed', { message: e.message }), true);
     await stopListening();
   }
 }
@@ -464,8 +466,8 @@ function onSttEvent(ev) {
     return;
   }
   if (ev.type === 'state' && ev.state === 'error') {
-    setStatus('Transcription error', 'error');
-    if (ev.info) toast(`Speech recognition: ${ev.info}`, true);
+    setStatus(tr('status.transcriptionError'), 'error');
+    if (ev.info) toast(tr('toast.speechRecognition', { info: ev.info }), true);
   }
 }
 
@@ -498,7 +500,7 @@ async function stopListening() {
   clearInterim('interviewee');
   setLive(false);
   setListeningUI(false);
-  setStatus('Idle');
+  setStatus(tr('status.idle'));
   window.api.setListeningState(false);
 }
 
@@ -510,7 +512,7 @@ function triggerGenerate() {
   // 作答上下文：最近 15 轮对话历史（问题检测在主进程里只取其末尾几轮）
   const transcript = buildRecentDialogue(15);
   if (!manual && !transcript) {
-    toast('Nothing to answer yet — start listening or type a question', true);
+    toast(tr('toast.nothingToAnswer'), true);
     $('questionBox').focus();
     return;
   }
@@ -532,7 +534,7 @@ function triggerGenerate() {
   $('cancelBtn').disabled = false;
   if (!manual) {
     const turns = transcript.split('\n').length;
-    toast(`Detecting the question from the last ${turns} turns…`);
+    toast(tr('toast.detectingQuestion', { turns }));
   }
   window.api.generateAnswer({ reqId: state.reqId, question: manual, transcript });
 }
@@ -548,7 +550,7 @@ function updateCounter(text) {
   const n = charCount(text);
   const max = state.settings ? state.settings.maxChars || 500 : 500;
   const el = $('charCounter');
-  el.textContent = `${n} / ${max} chars`;
+  el.textContent = tr('answer.counter', { n, max });
   el.classList.toggle('over', n > max);
 }
 
@@ -560,8 +562,7 @@ async function refreshDocs(list) {
   if (!docs || docs.length === 0) {
     const li = document.createElement('li');
     li.className = 'docs-empty';
-    li.textContent =
-      'No materials yet. Upload a résumé, job description, or notes — answers will reference these first.';
+    li.textContent = tr('docs.empty');
     ul.appendChild(li);
     return;
   }
@@ -572,11 +573,11 @@ async function refreshDocs(list) {
     left.textContent = d.name;
     const meta = document.createElement('span');
     meta.className = 'doc-meta';
-    meta.textContent = `${d.chars.toLocaleString()} chars`;
+    meta.textContent = tr('docs.chars', { n: d.chars.toLocaleString() });
     left.appendChild(meta);
     const rm = document.createElement('button');
     rm.className = 'rm';
-    rm.textContent = 'Remove';
+    rm.textContent = tr('docs.remove');
     rm.onclick = async () => refreshDocs(await window.api.removeDocument(d.id));
     li.appendChild(left);
     li.appendChild(rm);
@@ -591,7 +592,11 @@ function updateKeyStatus() {
   const setStatus = (id, saved) => {
     const el = $(id);
     if (!el) return;
-    el.textContent = !available ? '系统安全存储不可用' : saved ? '已保存（加密）' : '未保存';
+    el.textContent = !available
+      ? tr('key.unavailable')
+      : saved
+        ? tr('key.saved')
+        : tr('key.unsaved');
     el.classList.toggle('saved', !!saved && available);
     el.classList.toggle('error', !available);
   };
@@ -603,26 +608,23 @@ function updateKeyStatus() {
   if (note) {
     const stt = $('setSttProvider') && $('setSttProvider').value;
     const provider = $('setProvider') && $('setProvider').value;
+    let key = 'keys.note.generic';
     if (stt === 'qwen' && provider === 'qwen') {
-      note.textContent = status.qwen
-        ? 'Qwen 语音识别和 Qwen 回答共用这个 Key（单 Key 模式）。'
-        : '单 Key 模式：Qwen 语音识别 + Qwen 回答只需要一个阿里云百炼 API Key。';
+      key = status.qwen ? 'keys.note.qwenQwenSaved' : 'keys.note.qwenQwen';
     } else if (stt === 'deepgram' && provider === 'qwen') {
-      note.textContent = '需要两个 Key：Deepgram Key 用于听，Qwen Key 用于生成回答。';
+      key = 'keys.note.qwenDeepgram';
     } else if (stt === 'qwen' && provider === 'deepseek') {
-      note.textContent = '需要两个 Key：Qwen Key 用于听，DeepSeek Key 用于生成回答。';
+      key = 'keys.note.qwenDeepseek';
     } else if (stt === 'deepgram' && provider === 'deepseek') {
-      note.textContent = '需要两个 Key：Deepgram Key 用于听，DeepSeek Key 用于生成回答。';
+      key = 'keys.note.deepgramDeepseek';
     } else if (stt === 'deepseek' && provider === 'deepseek') {
-      note.textContent =
-        '单 Key 模式：DeepSeek ASR + DeepSeek 回答共用一个 DeepSeek Key（分段识别，说完一段才出文字）。';
+      key = 'keys.note.deepseekDeepseek';
     } else if (stt === 'deepseek' && provider === 'qwen') {
-      note.textContent = '需要两个 Key：DeepSeek Key 用于听，Qwen Key 用于生成回答。';
+      key = 'keys.note.deepseekQwen';
     } else if (stt === 'deepseek' && provider === 'ollama') {
-      note.textContent = 'DeepSeek Key 用于听，Ollama 本地回答不需要 Key。';
-    } else {
-      note.textContent = '请根据所选语音识别和回答服务准备对应的 API Key。';
+      key = 'keys.note.deepseekOllama';
     }
+    note.textContent = tr(key);
   }
 }
 
@@ -658,6 +660,7 @@ function openSettings() {
   $('setSttLang').value = s.sttLanguage || 'multi';
   $('setAnswerLang').value = s.answerLanguage || 'auto';
   $('setTheme').value = s.theme || 'midnight';
+  $('setUiLanguage').value = s.uiLanguage || 'auto';
   $('setBilingual').checked = s.bilingual !== false;
   $('setAlwaysOnTop').checked = !!s.alwaysOnTop;
   $('setMaxChars').value = s.maxChars || 500;
@@ -681,7 +684,7 @@ async function saveSettings() {
     if (!value) continue;
     const res = await window.api.saveSecret(name, value);
     if (!res || !res.ok) {
-      keyErrors.push(`${name}: ${(res && res.error) || '保存失败'}`);
+      keyErrors.push(`${name}: ${(res && res.error) || tr('messages.saveFailed')}`);
     } else {
       $(id).value = '';
     }
@@ -699,6 +702,7 @@ async function saveSettings() {
     ollamaModel: $('setOllamaModel').value.trim() || 'llama3.1',
     sttLanguage: $('setSttLang').value,
     answerLanguage: $('setAnswerLang').value,
+    uiLanguage: $('setUiLanguage').value,
     theme: $('setTheme').value,
     bilingual: $('setBilingual').checked,
     alwaysOnTop: $('setAlwaysOnTop').checked,
@@ -709,14 +713,15 @@ async function saveSettings() {
   };
   state.settings = await window.api.saveSettings(partial);
   applyTheme(state.settings.theme || 'midnight');
+  applyUiLanguage(state.settings.uiLanguage || 'auto');
   renderHotkeyHint(state.settings.hotkey);
   $('langSelect').value = state.settings.sttLanguage || 'multi';
   $('settingsModal').classList.add('hidden');
   updateCounter($('answer').textContent);
   toast(
     keyErrors.length
-      ? `Settings saved, but API key errors: ${keyErrors.join('; ')}`
-      : 'Settings saved',
+      ? tr('toast.settingsSavedKeyErrors', { errors: keyErrors.join('; ') })
+      : tr('toast.settingsSaved'),
     keyErrors.length > 0,
   );
 }
@@ -729,7 +734,7 @@ async function refreshQA() {
   if (!items || !items.length) {
     const li = document.createElement('li');
     li.className = 'qa-empty';
-    li.textContent = '还没有问答。添加几条，AI 会优先参考。';
+    li.textContent = tr('qa.empty');
     ul.appendChild(li);
     return;
   }
@@ -747,7 +752,7 @@ async function refreshQA() {
     content.appendChild(a);
     const rm = document.createElement('button');
     rm.className = 'qa-remove';
-    rm.textContent = 'Remove';
+    rm.textContent = tr('qa.remove');
     rm.onclick = async () => {
       await window.api.removeQA(item.id);
       await refreshQA();
@@ -776,7 +781,7 @@ async function savePrep() {
   const pendingA = $('qaAnswer').value.trim();
   if (pendingQ || pendingA) {
     if (!pendingQ || !pendingA) {
-      toast('问答需要同时填写问题和回答', true);
+      toast(tr('toast.qaIncomplete'), true);
       return;
     }
     await window.api.addQA({ question: pendingQ, answer: pendingA });
@@ -795,48 +800,48 @@ async function savePrep() {
   state.settings = await window.api.saveSettings(partial);
   $('prepModal').classList.add('hidden');
   await refreshContextSummary();
-  toast('身份设定已保存');
+  toast(tr('toast.identitySaved'));
 }
 
 async function addQA() {
   const question = $('qaQuestion').value.trim();
   const answer = $('qaAnswer').value.trim();
   if (!question || !answer) {
-    toast('请填写问题和回答', true);
+    toast(tr('toast.qaFilled'), true);
     return;
   }
   await window.api.addQA({ question, answer });
   $('qaQuestion').value = '';
   $('qaAnswer').value = '';
   await refreshQA();
-  toast('已添加到问答库');
+  toast(tr('toast.qaAdded'));
 }
 
 async function refreshContextSummary() {
   const s = state.settings || {};
   const parts = [];
-  if (s.identityRole) parts.push(`Role: ${s.identityRole}`);
-  if (s.identityCompany) parts.push(`Company: ${s.identityCompany}`);
-  if (s.identityLocation) parts.push(`Location: ${s.identityLocation}`);
-  if (s.identityGoal) parts.push(`Goal: ${s.identityGoal}`);
-  if (s.identityBackground) parts.push(`Background: ${s.identityBackground}`);
+  if (s.identityRole) parts.push(`${tr('drawer.role')}: ${s.identityRole}`);
+  if (s.identityCompany) parts.push(`${tr('drawer.company')}: ${s.identityCompany}`);
+  if (s.identityLocation) parts.push(`${tr('drawer.location')}: ${s.identityLocation}`);
+  if (s.identityGoal) parts.push(`${tr('drawer.goal')}: ${s.identityGoal}`);
+  if (s.identityBackground) parts.push(`${tr('drawer.background')}: ${s.identityBackground}`);
   const identity = $('identitySummary');
-  if (identity) identity.textContent = parts.length ? parts.join('\n') : '还没有设置身份。';
+  if (identity) identity.textContent = parts.length ? parts.join('\n') : tr('drawer.identityEmpty');
 
   const qaSummary = $('qaSummary');
   if (qaSummary) {
     try {
       const items = await window.api.listQA();
       if (!items.length) {
-        qaSummary.textContent = '还没有准备问答。';
+        qaSummary.textContent = tr('drawer.qaEmpty');
       } else {
         const lines = items.slice(0, 4).map((item) => `· ${item.question}`);
-        qaSummary.textContent = `${items.length} 条已准备问答\n${lines.join('\n')}${
+        qaSummary.textContent = `${tr('drawer.qaCount', { n: items.length })}\n${lines.join('\n')}${
           items.length > 4 ? '\n…' : ''
         }`;
       }
     } catch (_e) {
-      qaSummary.textContent = '问答库读取失败。';
+      qaSummary.textContent = tr('drawer.qaReadFailed');
     }
   }
 }
@@ -847,6 +852,57 @@ function setContextDrawer(open) {
   if (drawer) drawer.classList.toggle('open', open);
   if (scrim) scrim.classList.toggle('hidden', !open);
   if (open) refreshContextSummary();
+}
+
+function refreshTranscriptLanguage() {
+  document.querySelectorAll('#transcript .msg').forEach((msg) => {
+    const who = msg.querySelector('.who');
+    if (who) {
+      who.textContent = msg.classList.contains('you')
+        ? tr('transcript.you')
+        : tr('transcript.interviewer');
+    }
+    if (msg.classList.contains('interim')) {
+      const ts = msg.querySelector('.ts');
+      if (ts) ts.textContent = tr('transcript.liveShort');
+    }
+    const badgeText = msg.querySelector('.badge-text');
+    if (badgeText) badgeText.textContent = tr('transcript.detected');
+  });
+  document.querySelectorAll('#transcript .day-sep').forEach((sep) => {
+    const time =
+      sep.dataset.time || new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    sep.textContent = tr('transcript.today', { time });
+  });
+}
+
+function missingKeyNames() {
+  const s = state.settings || {};
+  const status = s.secretStatus || {};
+  const sttKey = ['deepgram', 'deepseek'].includes(s.sttProvider) ? s.sttProvider : 'qwen';
+  const provider = s.provider || 'qwen';
+  const llmKey = provider === 'ollama' ? null : provider === 'deepseek' ? 'deepseek' : 'qwen';
+  const missing = [];
+  if (!status[sttKey]) missing.push(sttKey);
+  if (llmKey && !status[llmKey]) missing.push(llmKey);
+  return [...new Set(missing)];
+}
+
+function applyUiLanguage(mode) {
+  const nextMode = mode || (state.settings && state.settings.uiLanguage) || 'auto';
+  window.I18N.setLanguage(nextMode);
+  window.I18N.apply(document);
+  setListeningUI(state.listening);
+  renderHotkeyHint((state.settings && state.settings.hotkey) || 'Control+A');
+  updateCounter($('answer').textContent);
+  if ($('transcript').querySelector('.transcript-empty')) showEmptyState();
+  else refreshTranscriptLanguage();
+  refreshDocs();
+  updateKeyStatus();
+  refreshContextSummary();
+  if (!$('prepModal').classList.contains('hidden')) refreshQA();
+  if (state.listening) setStatus(tr('status.listening'), 'live');
+  else setStatus(missingKeyNames().length ? tr('status.configureKeys') : tr('status.idle'));
 }
 
 // ---------------- 事件绑定 ----------------
@@ -862,10 +918,10 @@ function bindEvents() {
   $('savePrep').onclick = savePrep;
   $('addQA').onclick = addQA;
   $('clearQA').onclick = async () => {
-    if (!window.confirm('清空全部问答？')) return;
+    if (!window.confirm(tr('confirm.clearQa'))) return;
     await window.api.clearQA();
     await refreshQA();
-    toast('问答库已清空');
+    toast(tr('toast.qaCleared'));
   };
   $('overlayBtn').onclick = () => window.api.showOverlay();
   $('settingsBtn').onclick = openSettings;
@@ -874,11 +930,11 @@ function bindEvents() {
   $('setSttProvider').onchange = syncSettingsVisibility;
   $('setProvider').onchange = syncSettingsVisibility;
   $('clearKeys').onclick = async () => {
-    if (!window.confirm('Clear all saved API keys? You will need to enter them again.')) return;
+    if (!window.confirm(tr('confirm.clearKeys'))) return;
     await window.api.clearSecrets();
     state.settings = await window.api.getSettings();
     updateKeyStatus();
-    toast('Saved API keys cleared');
+    toast(tr('toast.clearedKeys'));
   };
 
   // 上传 / 清空 目标岗位 JD（保存时随设置一起持久化）
@@ -886,11 +942,11 @@ function bindEvents() {
     const r = await window.api.pickJD();
     if (!r) return;
     if (r.error) {
-      toast('Failed to parse JD: ' + r.error, true);
+      toast(tr('toast.jdParseFailed', { error: r.error }), true);
       return;
     }
     $('setJD').value = r.text || '';
-    toast(`Loaded JD: ${r.name} (${charCount(r.text)} chars). Click Save to keep it.`);
+    toast(tr('toast.jdLoaded', { name: r.name, chars: charCount(r.text) }));
   };
   $('clearJD').onclick = () => {
     $('setJD').value = '';
@@ -917,7 +973,7 @@ function bindEvents() {
   $('uploadBtn').onclick = async () => {
     const res = await window.api.pickDocuments();
     if (res.errors && res.errors.length)
-      toast('Some files failed to parse: ' + res.errors.join('; '), true);
+      toast(tr('toast.docsParseFailed', { errors: res.errors.join('; ') }), true);
     refreshDocs(res.docs);
   };
   $('clearDocsBtn').onclick = async () => refreshDocs(await window.api.clearDocuments());
@@ -925,10 +981,10 @@ function bindEvents() {
   $('pasteBtn').onclick = () => $('pasteModal').classList.remove('hidden');
   $('closePaste').onclick = () => $('pasteModal').classList.add('hidden');
   $('savePaste').onclick = async () => {
-    const name = $('pasteName').value.trim() || 'Pasted text';
+    const name = $('pasteName').value.trim() || tr('paste.defaultName');
     const text = $('pasteText').value;
     if (!text.trim()) {
-      toast('Content is empty', true);
+      toast(tr('toast.contentEmpty'), true);
       return;
     }
     const docs = await window.api.addTextDocument({ name, text });
@@ -936,7 +992,7 @@ function bindEvents() {
     $('pasteText').value = '';
     $('pasteModal').classList.add('hidden');
     refreshDocs(docs);
-    toast('Added to Knowledge Base');
+    toast(tr('toast.addedKB'));
   };
 
   // 转写语言切换：持久化；若正在监听则自动重连以立即生效
@@ -946,11 +1002,11 @@ function bindEvents() {
     $('setSttLang').value = lang;
     const label = e.target.selectedOptions[0].textContent;
     if (state.listening) {
-      toast(`Transcript language → ${label}, reconnecting…`);
+      toast(tr('toast.transcriptLangReconnect', { label }));
       await stopListening();
       await startListening();
     } else {
-      toast(`Transcript language set to ${label}`);
+      toast(tr('toast.transcriptLangSet', { label }));
     }
   };
 
@@ -965,11 +1021,7 @@ function bindEvents() {
   // 自动作答开关
   $('autoAnswer').onchange = async (e) => {
     state.settings = await window.api.saveSettings({ autoAnswer: e.target.checked });
-    toast(
-      e.target.checked
-        ? 'Auto-answer on — I’ll answer when the interviewer finishes a question'
-        : 'Auto-answer off',
-    );
+    toast(e.target.checked ? tr('toast.autoOn') : tr('toast.autoOff'));
   };
 
   // 全局热键
@@ -994,8 +1046,9 @@ function bindEvents() {
     state.settings = next;
     $('autoAnswer').checked = !!next.autoAnswer;
     $('langSelect').value = next.sttLanguage || 'multi';
+    if ($('setUiLanguage')) $('setUiLanguage').value = next.uiLanguage || 'auto';
     applyTheme(next.theme || 'midnight');
-    refreshContextSummary();
+    applyUiLanguage(next.uiLanguage || 'auto');
   });
 
   // 生成事件流
@@ -1007,7 +1060,7 @@ function bindEvents() {
     if (translation) translation.textContent = '';
     updateCounter('');
     if (model && primary && model !== primary) {
-      toast(`${primary} is busy — answered with ${model} instead`);
+      toast(tr('toast.fallbackModel', { primary, model }));
     }
   });
   window.api.onAnswerComplete(() => {});
@@ -1031,7 +1084,7 @@ function bindEvents() {
   });
   window.api.onQuestionTranslationError(({ reqId, message }) => {
     if (reqId !== state.reqId) return;
-    toast(`问题翻译失败: ${message}`, true);
+    toast(tr('toast.questionTranslationFailed', { message }), true);
   });
   window.api.onTranslationStart(() => {
     const wrap = $('translationWrap');
@@ -1056,7 +1109,7 @@ function bindEvents() {
   });
   window.api.onTranslationError(({ reqId, message }) => {
     if (reqId !== state.reqId) return;
-    toast(`中文翻译失败: ${message}`, true);
+    toast(tr('toast.translationFailed', { message }), true);
   });
   // 识别到的问题：回填到「Current Question」框供查看/编辑
   window.api.onAnswerQuestion(({ reqId, question }) => {
@@ -1090,10 +1143,13 @@ function bindEvents() {
 // ---------------- 启动 ----------------
 async function init() {
   state.settings = await window.api.getSettings();
+  window.I18N.setLanguage(state.settings.uiLanguage || 'auto');
+  window.I18N.apply(document);
   applyTheme(state.settings.theme || 'midnight');
   renderHotkeyHint(state.settings.hotkey || 'Control+A');
   $('autoAnswer').checked = !!state.settings.autoAnswer;
   $('langSelect').value = state.settings.sttLanguage || 'multi';
+  setListeningUI(state.listening);
   showEmptyState();
   updateCounter('');
   bindEvents();
@@ -1101,18 +1157,12 @@ async function init() {
   await refreshDocs();
   await refreshContextSummary();
 
-  const sttKey = ['deepgram', 'deepseek'].includes(state.settings.sttProvider)
-    ? state.settings.sttProvider
-    : 'qwen';
-  const provider = state.settings.provider || 'qwen';
-  const llmKey = provider === 'ollama' ? null : provider === 'deepseek' ? 'deepseek' : 'qwen';
-  const missing =
-    !state.settings.secretStatus ||
-    !state.settings.secretStatus[sttKey] ||
-    (llmKey && !state.settings.secretStatus[llmKey]);
-  if (missing) {
-    setStatus('Configure API keys');
+  const missing = missingKeyNames();
+  if (missing.length) {
+    setStatus(tr('status.configureKeys'));
     openSettings();
+  } else {
+    setStatus(tr('status.idle'));
   }
 }
 

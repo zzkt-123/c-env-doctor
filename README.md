@@ -8,6 +8,8 @@ It listens to the conversation (your microphone + the interviewer's system audio
 
 ![Screenshot](assets/screenshot.png)
 
+> The screenshots show the Chinese UI. Switch between **中文 / English / Auto** under **Settings → UI language**; the overlay follows the same setting.
+
 The floating overlay (`Ctrl+Shift+H` to show/hide) keeps the interviewer's transcript, the translated question, the suggested answer and its Chinese translation on top of other windows:
 
 ![Overlay](assets/overlay.png)
@@ -15,6 +17,7 @@ The floating overlay (`Ctrl+Shift+H` to show/hide) keeps the interviewer's trans
 ## Features
 
 - **Focus Deck layout** — a left command rail, a top control bar, a transcript strip, a question/answer stage and a slide-over context drawer, instead of the old two-column layout.
+- **Chinese / English UI** — choose 中文, English or Auto in Settings → UI language; both the main window and overlay switch immediately.
 - **Dual-channel transcription** — your microphone is the candidate channel; system audio is the interviewer channel.
 - **Cloud ASR, BYOK**
   - [Qwen3-ASR Realtime](https://github.com/QwenLM/Qwen3-ASR) (Alibaba Cloud Model Studio / Bailian) — recommended; supports English, Chinese and many accents.
@@ -180,8 +183,9 @@ npm start
 3. 面试前先点顶部的**准备**：填写身份（岗位、公司、地点、目标、背景），并在 Q&A 里添加你准备好的问答（例如 “Tell me about yourself.” 的回答要点）。AI 回答时会优先参考匹配的问答。
 4. 按 `Ctrl+A` 或点 Generate Answer；答案会显示在右侧，中文翻译在下面。
 5. 悬浮窗会自动弹出（也可点主界面“浮窗”或按 `Ctrl+Shift+H`）；悬浮窗会显示面试官英文、问题中文翻译、英文回答和中文翻译。
-6. 在设置里可以切换 Theme：默认是蓝色 Midnight Aurora，也可以选 Obsidian Glass、Graphite Minimal 或原来的浅色主题；悬浮窗会跟随。
-7. 关闭“Show Simplified Chinese translation”可以只显示原语言答案。
+6. 在设置里可以切换界面语言：自动（跟随系统）/ 中文 / English；主界面和悬浮窗会立即切换。
+7. 在设置里可以切换 Theme：默认是蓝色 Midnight Aurora，也可以选 Obsidian Glass、Graphite Minimal 或原来的浅色主题；悬浮窗会跟随。
+8. 关闭“Show Simplified Chinese translation”可以只显示原语言答案。
 
 **注意**
 
