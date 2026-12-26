@@ -43,7 +43,7 @@ The floating overlay (`Ctrl+Shift+H` to show/hide) keeps the interviewer's trans
 
 A Windows installer is available in [Releases](https://github.com/zzkt-123/interview-copilot-bilingual/releases):
 
-- [v0.1.1 Windows installer](https://github.com/zzkt-123/interview-copilot-bilingual/releases/download/v0.1.1/InterviewCopilotBilingual-0.1.1-win-x64.exe)
+- [v0.2.0 Windows installer](https://github.com/zzkt-123/interview-copilot-bilingual/releases/download/v0.2.0/InterviewCopilotBilingual-0.2.0-win-x64.exe)
 
 The installer is not code-signed; Windows SmartScreen may show a warning. If you prefer to run from source, follow the instructions below.
 
