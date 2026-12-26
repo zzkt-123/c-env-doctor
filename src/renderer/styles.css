@@ -1,3 +1,25 @@
+@font-face {
+  font-family: '975 Yuan';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/LXGW975YuanSC-400W.woff2') format('woff2');
+}
+@font-face {
+  font-family: '975 Yuan';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('fonts/LXGW975YuanSC-500W.woff2') format('woff2');
+}
+@font-face {
+  font-family: '975 Yuan';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/LXGW975YuanSC-700W.woff2') format('woff2');
+}
+
 :root,
 html[data-theme='light'] {
   --bg: #f4f0ea;
@@ -228,13 +250,22 @@ body {
   background-repeat: no-repeat;
   color: var(--text);
   font-family:
-    -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei',
+    '975 Yuan',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Inter',
+    'Segoe UI',
+    'PingFang SC',
+    'Microsoft YaHei',
     sans-serif;
   font-size: 14px;
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
 }
-button {
+button,
+input,
+select,
+textarea {
   font-family: inherit;
 }
 

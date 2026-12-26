@@ -7,6 +7,12 @@ This project is based on the MIT-licensed project:
   - License: MIT
   - Copyright (c) 2026 ericwang915
 
+## Fonts
+
+- **LXGW 975 Yuan SC (975 圆体)** — https://github.com/lxgw/975Yuan
+  - License: SIL Open Font License, Version 1.1 (`src/renderer/fonts/OFL.txt`)
+  - The bundled WOFF2 files are format conversions of the official TTF releases; no glyph outlines were modified.
+
 The upstream MIT license text is reproduced below.
 
 ```

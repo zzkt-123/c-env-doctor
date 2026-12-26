@@ -1,3 +1,25 @@
+@font-face {
+  font-family: '975 Yuan';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/LXGW975YuanSC-400W.woff2') format('woff2');
+}
+@font-face {
+  font-family: '975 Yuan';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('fonts/LXGW975YuanSC-500W.woff2') format('woff2');
+}
+@font-face {
+  font-family: '975 Yuan';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/LXGW975YuanSC-700W.woff2') format('woff2');
+}
+
 :root,
 html[data-theme='midnight'] {
   --ov-bg: rgba(8, 16, 32, 0.94);
@@ -74,6 +96,7 @@ body {
   background: transparent;
   color: var(--ov-text);
   font-family:
+    '975 Yuan',
     system-ui,
     -apple-system,
     'Segoe UI',

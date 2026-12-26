@@ -1,0 +1,363 @@
+/* Focus Deck layout: left command rail, top control bar, transcript strip,
+   question/answer stage, and a slide-over context drawer. */
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  height: 100vh;
+  min-height: 0;
+}
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 16px 8px 14px;
+  background: var(--card);
+  border-right: 1px solid var(--border);
+  min-height: 0;
+}
+
+.rail-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.rail-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+
+.rail-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 24px;
+}
+
+.rail-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 56px;
+  min-height: 50px;
+  padding: 7px 4px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 10px;
+  line-height: 1;
+}
+
+.rail-btn svg {
+  color: var(--text-soft);
+  transition: color 0.15s;
+}
+
+.rail-btn:hover {
+  background: var(--accent-soft);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.rail-btn:hover svg {
+  color: var(--accent);
+}
+
+.rail-foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  padding-top: 12px;
+  color: var(--muted);
+  font-size: 10px;
+  text-align: center;
+}
+
+.rail-foot #statusText {
+  max-width: 58px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.workspace {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.deck-topbar {
+  flex: 0 0 auto;
+  padding: 14px 20px 12px;
+  gap: 16px;
+  align-items: center;
+  border-bottom: 1px solid transparent;
+}
+
+.deck-topbar .brand {
+  flex: 0 0 auto;
+  min-width: 220px;
+}
+
+.deck-topbar .brand-title {
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.brand-sub {
+  margin-left: 4px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.brand-kicker {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.deck-topbar .controls {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.deck-topbar .field {
+  flex: 0 0 200px;
+  min-width: 0;
+}
+
+.deck-topbar .field > span {
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.deck-topbar .field select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.deck-topbar .start-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.deck {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 0 20px 20px;
+}
+
+.transcript-zone {
+  flex: 0 0 38%;
+  min-height: 195px;
+  position: relative;
+}
+
+.transcript-zone .transcript-body {
+  padding: 0;
+}
+
+.transcript-zone .transcript {
+  padding: 14px 18px;
+  gap: 12px;
+}
+
+.transcript-zone .transcript-empty {
+  padding: 10px;
+  gap: 7px;
+  font-size: 12px;
+}
+
+.transcript-zone .transcript-empty .empty-mic {
+  width: 38px;
+  height: 38px;
+}
+
+.transcript-zone .transcript-empty .empty-mic svg {
+  width: 20px;
+  height: 20px;
+}
+
+.transcript-zone .msg {
+  max-width: 76%;
+}
+
+.stage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(290px, 0.85fr) minmax(0, 1.15fr);
+  gap: 14px;
+}
+
+.stage .card {
+  min-height: 0;
+  height: 100%;
+}
+
+.question-pane .card-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.question-pane .question-box {
+  height: 108px;
+  flex: 0 0 auto;
+}
+
+.question-pane .action-row {
+  margin-top: 12px;
+}
+
+.answer-pane .answer-body {
+  padding: 0;
+}
+
+.answer-pane .answer {
+  padding: 18px 20px;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.answer-pane .translation-wrap {
+  margin: 12px 20px 0;
+  padding-top: 12px;
+}
+
+.answer-pane .translation {
+  font-size: 14px;
+}
+
+/* Context slide-over */
+.drawer-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  background: var(--modal-overlay);
+  backdrop-filter: blur(2px);
+}
+
+.context-drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  width: min(380px, 88vw);
+  background: var(--card);
+  border-left: 1px solid var(--border);
+  box-shadow: -24px 0 70px rgba(0, 0, 0, 0.28);
+  transform: translateX(105%);
+  transition: transform 0.22s ease;
+}
+
+.context-drawer.open {
+  transform: translateX(0);
+}
+
+.drawer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.drawer-kicker {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.drawer-head h2 {
+  margin: 4px 0 0;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.drawer-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 16px 20px 24px;
+}
+
+.drawer-section {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.drawer-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.drawer-section-head .doc-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.identity-summary {
+  color: var(--text-soft);
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.context-drawer .doc-list li {
+  padding: 8px 0;
+  font-size: 12px;
+}
+
+.context-drawer .doc-list .rm {
+  font-size: 11px;
+}
+
+@media (max-width: 1050px) {
+  .deck-topbar .field {
+    flex-basis: 150px;
+  }
+
+  .deck-topbar .brand-kicker {
+    display: none;
+  }
+}

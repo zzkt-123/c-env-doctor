@@ -14,6 +14,7 @@ The floating overlay (`Ctrl+Shift+H` to show/hide) keeps the interviewer's trans
 
 ## Features
 
+- **Focus Deck layout** — a left command rail, a top control bar, a transcript strip, a question/answer stage and a slide-over context drawer, instead of the old two-column layout.
 - **Dual-channel transcription** — your microphone is the candidate channel; system audio is the interviewer channel.
 - **Cloud ASR, BYOK**
   - [Qwen3-ASR Realtime](https://github.com/QwenLM/Qwen3-ASR) (Alibaba Cloud Model Studio / Bailian) — recommended; supports English, Chinese and many accents.
@@ -35,6 +36,7 @@ The floating overlay (`Ctrl+Shift+H` to show/hide) keeps the interviewer's trans
 - **Auto-answer / hotkey** — press `Ctrl+A` (configurable), or enable auto-answer to generate after the interviewer pauses.
 - **Always-on-top window** (optional, off by default).
 - **Theme switcher** — Midnight Aurora (blue, default), Obsidian Glass (warm dark), Graphite Minimal (dark), or the original light theme. The overlay follows the selected theme.
+- **Rounded UI font** — LXGW 975 Yuan SC (OFL), a rounded Chinese/Latin typeface.
 - **Windows / macOS / Linux** — primary tested platform: Windows 10/11.
 
 ## Download (Windows)
@@ -145,6 +147,8 @@ npm run dist:win  # Windows installer via electron-builder
 MIT — see [LICENSE](LICENSE).
 
 This project is based on [ericwang915/interview-copilot](https://github.com/ericwang915/interview-copilot) (MIT, Copyright (c) 2026 ericwang915). The upstream license text and attribution are preserved in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+UI font: **LXGW 975 Yuan SC** by lxgw, licensed under the SIL Open Font License 1.1 — <https://github.com/lxgw/975Yuan>.
 
 ---
 

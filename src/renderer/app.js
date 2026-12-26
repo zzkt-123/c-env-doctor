@@ -794,6 +794,7 @@ async function savePrep() {
   };
   state.settings = await window.api.saveSettings(partial);
   $('prepModal').classList.add('hidden');
+  await refreshContextSummary();
   toast('身份设定已保存');
 }
 
@@ -811,10 +812,52 @@ async function addQA() {
   toast('已添加到问答库');
 }
 
+async function refreshContextSummary() {
+  const s = state.settings || {};
+  const parts = [];
+  if (s.identityRole) parts.push(`Role: ${s.identityRole}`);
+  if (s.identityCompany) parts.push(`Company: ${s.identityCompany}`);
+  if (s.identityLocation) parts.push(`Location: ${s.identityLocation}`);
+  if (s.identityGoal) parts.push(`Goal: ${s.identityGoal}`);
+  if (s.identityBackground) parts.push(`Background: ${s.identityBackground}`);
+  const identity = $('identitySummary');
+  if (identity) identity.textContent = parts.length ? parts.join('\n') : '还没有设置身份。';
+
+  const qaSummary = $('qaSummary');
+  if (qaSummary) {
+    try {
+      const items = await window.api.listQA();
+      if (!items.length) {
+        qaSummary.textContent = '还没有准备问答。';
+      } else {
+        const lines = items.slice(0, 4).map((item) => `· ${item.question}`);
+        qaSummary.textContent = `${items.length} 条已准备问答\n${lines.join('\n')}${
+          items.length > 4 ? '\n…' : ''
+        }`;
+      }
+    } catch (_e) {
+      qaSummary.textContent = '问答库读取失败。';
+    }
+  }
+}
+
+function setContextDrawer(open) {
+  const drawer = $('contextDrawer');
+  const scrim = $('contextScrim');
+  if (drawer) drawer.classList.toggle('open', open);
+  if (scrim) scrim.classList.toggle('hidden', !open);
+  if (open) refreshContextSummary();
+}
+
 // ---------------- 事件绑定 ----------------
 function bindEvents() {
   $('toggleBtn').onclick = () => (state.listening ? stopListening() : startListening());
   $('prepBtn').onclick = openPrep;
+  $('contextBtn').onclick = () => setContextDrawer(true);
+  $('closeContext').onclick = () => setContextDrawer(false);
+  $('contextScrim').onclick = () => setContextDrawer(false);
+  $('editPrepBtn').onclick = openPrep;
+  $('editQaBtn').onclick = openPrep;
   $('closePrep').onclick = () => $('prepModal').classList.add('hidden');
   $('savePrep').onclick = savePrep;
   $('addQA').onclick = addQA;
@@ -952,6 +995,7 @@ function bindEvents() {
     $('autoAnswer').checked = !!next.autoAnswer;
     $('langSelect').value = next.sttLanguage || 'multi';
     applyTheme(next.theme || 'midnight');
+    refreshContextSummary();
   });
 
   // 生成事件流
@@ -1055,6 +1099,7 @@ async function init() {
   bindEvents();
   await listInputDevices();
   await refreshDocs();
+  await refreshContextSummary();
 
   const sttKey = ['deepgram', 'deepseek'].includes(state.settings.sttProvider)
     ? state.settings.sttProvider

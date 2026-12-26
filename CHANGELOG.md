@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0] — 2026-12-26
+
+### Changed
+
+- New Focus Deck layout: left command rail, top control bar, transcript strip, question/answer stage, and slide-over context drawer.
+- UI font changed to LXGW 975 Yuan SC (rounded; SIL OFL 1.1).
+- Knowledge Base moved into the context drawer; identity and Q&A summaries are shown there.
+
 ## [0.1.1] — 2026-12-26
 
 ### Added

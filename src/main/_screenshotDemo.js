@@ -10,18 +10,12 @@ function demoJs() {
 
   const iv = (ts, text, extra = '') =>
     `<div class="msg interviewer"><div class="avatar">IV</div><div class="msg-main"><div class="msg-meta"><span class="who">Interviewer</span> <span class="ts">${ts}</span></div><div class="bubble">${text}</div>${extra}</div></div>`;
-  const you = (ts, text) =>
-    `<div class="msg you"><div class="msg-main"><div class="msg-meta"><span class="ts">${ts}</span> <span class="who">You</span></div><div class="bubble">${text}</div></div><div class="avatar you-av">YOU</div></div>`;
 
   const transcript = [
     '<div class="day-sep">Today · 10:24 AM</div>',
     iv(
       '00:08',
       "Thanks for joining. To start — can you walk me through your background and what you're working on right now?",
-    ),
-    you(
-      '00:21',
-      "Of course. I'm a backend engineer with about five years on distributed systems — most recently leading the payments platform team at a fintech scale-up.",
     ),
     iv(
       '00:39',
